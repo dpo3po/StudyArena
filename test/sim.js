@@ -8,7 +8,9 @@ for (const f of ["js/cards.js", "js/stats.js", "js/questions.js", "js/engine.js"
 const SA = sandbox.StudyArena;
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
 
-assert(SA.CARDS.length === 63, "card count " + SA.CARDS.length);
+assert(SA.CARDS.length === 58, "card count " + SA.CARDS.length);
+const spellIds = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
+assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning", "spells " + spellIds.join());
 const ids = {};
 SA.CARDS.forEach((c) => {
   assert(!ids[c.id], "dup " + c.id);
@@ -24,8 +26,37 @@ SA.CARDS.forEach((c) => {
     assert(q.hint && q.explain, q.id + " text");
   });
 });
-assert(SA.QUESTIONS.arithmetic.length >= 24, "arith");
-assert(SA.QUESTIONS.reading.length >= 10, "read");
+assert(SA.QUESTIONS.arithmetic.length >= 40, "arith " + SA.QUESTIONS.arithmetic.length);
+assert(SA.QUESTIONS.reading.length >= 16, "read " + SA.QUESTIONS.reading.length);
+const topicCounts = {};
+SA.CARDS.forEach(function (c) {
+  assert(SA.TOPIC_ORDER.indexOf(c.topic) >= 0, "topic " + c.id + " " + c.topic);
+  topicCounts[c.topic] = (topicCounts[c.topic] || 0) + 1;
+});
+SA.TOPIC_ORDER.forEach(function (t) { assert(topicCounts[t] >= 4, "thin topic " + t); });
+SA.PRESET_DECKS.forEach(function (p) {
+  assert(p.cards.length === 8, "preset " + p.name);
+  const seen = {};
+  p.cards.forEach(function (id) { assert(SA.CARD[id] && !seen[id], "preset card " + p.name + " " + id); seen[id] = 1; });
+});
+const qTopics = {};
+SA.QUESTIONS.arithmetic.concat(SA.QUESTIONS.reading).forEach(function (q) {
+  assert(q.topic, "q topic " + q.id);
+  qTopics[q.topic] = (qTopics[q.topic] || 0) + 1;
+});
+SA.TOPIC_ORDER.forEach(function (t) { assert(qTopics[t] >= 3, "thin questions " + t + " " + (qTopics[t] || 0)); });
+SA.QUESTIONS.arithmetic.concat(SA.QUESTIONS.reading).forEach(function (q) {
+  assert(q.hint1 && q.hint2 && q.walk, "tutor " + q.id);
+  assert(q.hint1.indexOf(q.choices[q.answer]) < 0, "tip leak " + q.id);
+  assert(q.hint2.indexOf(q.choices[q.answer]) < 0, "step leak " + q.id);
+  q.choices.forEach(function (choice, i) {
+    if (i !== q.answer) assert(q.walk.indexOf(choice) >= 0, "walk miss " + q.id);
+  });
+  assert(q.walk.indexOf(q.choices[q.answer]) >= 0, "walk answer " + q.id);
+});
+SA.QUESTIONS.arithmetic.concat(SA.QUESTIONS.reading).forEach(function (q) {
+  assert(q.explain && q.hint && q.choices[q.answer], q.id);
+});
 
 const m = new SA.Match({ mode: "practice", difficulty: "medium", deck: SA.DEFAULT_DECK });
 assert(m.hands.player.length === 4, "hand");

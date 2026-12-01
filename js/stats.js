@@ -71,17 +71,8 @@
   C["goblin-gang"].summons = [{ unit: "goblin", n: 3 }, { unit: "spear-goblin", n: 3 }];
   C["three-musketeers"].summons = [{ unit: "trio", n: 3 }];
 
-  function sp(id, o) { Object.assign(C[id].spell, o); }
-  sp("zap", { dmg: 192, crown: 48, radius: 2.5, stun: 0.5 });
-  sp("arrows", { dmg: 366, crown: 75, radius: 3.5, delay: 0.3 });
-  sp("fireball", { dmg: 688, crown: 159, radius: 2.5, speed: 16 });
-  sp("rocket", { dmg: 1484, crown: 342, radius: 2, speed: 9 });
-  sp("the-log", { dmg: 268, crown: 35, width: 3.9, length: 10.1, knock: 2.4, speed: 11 });
-  sp("freeze", { dmg: 148, crown: 38, radius: 3, duration: 3.5 });
-  sp("poison", { dps: 92, crown: 21, radius: 3.5, duration: 8 });
-  sp("lightning", { dmg: 1057, crown: 265, radius: 3.5, stun: 0.5, hits: 3 });
-  sp("rage", { dmg: 179, crown: 46, radius: 3, duration: 4.5 });
-  sp("goblin-barrel", { radius: 1.5, speed: 14 });
-  sp("graveyard", { radius: 4, duration: 9, every: 0.75 });
-  sp("tornado", { dmg: 84, crown: 25, radius: 5.5, duration: 1, pull: 5 });
+  const spells = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
+  if (spells.join() !== "fireball,rocket,void,snowball,vines,zap,lightning") {
+    throw new Error("spell roster changed: " + spells.join());
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this);

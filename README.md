@@ -45,5 +45,7 @@ The first visit caches the page, scripts, styles, fonts, and icons, so later lau
 
 - Eight-card deck, four in hand, one shown as next. Playing a card cycles it to the back.
 - Focus starts at 5 and refills over 2.8 seconds, up to 10. The last minute of the 3:00 is double Focus. A tie goes to a 2:00 sudden-death overtime (double, then triple in the final minute).
-- Battle pauses the clock when you drop a card and asks an Arithmetic or Reading item. A correct answer deploys. A wrong answer shows a hint and the explanation, and you pick again.
+- Battle pauses the clock when you drop a card and asks a question from that card’s study topic (Reading, Percents, Decimals, Fractions, Ratios, Arithmetic, Big Multiply, Big Division, Measurement, or Number Sense). A correct answer deploys. A wrong answer turns red, marks the right choice, spends no Focus, and offers a new question for the same card. Hint gives up to two nudges. Ask Groky opens an offline walkthrough and can share the question plus the scratchpad.
+- The deck maker shows the topic under each card, filters and sorts by topic, totals the topics in the eight-card deck, and offers preset study decks.
 - Practice deploys immediately. Easy, Medium, and Hard change how quickly and how well the rival plays.
+- Sound is synthesized in the browser. The menu has a volume slider and a mute button.

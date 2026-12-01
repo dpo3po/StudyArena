@@ -114,18 +114,13 @@
     troop("bats", "Ink Bats", 2, "common", [{ unit: "bat", n: 5 }], "A cloud of tiny flyers. Any splash removes them."),
     troop("mega-knight", "Slam Dean", 7, "legendary", [{ unit: "mega-knight", n: 1 }], "Slams on landing, then splashes every swing."),
 
-    { id: "zap", name: "Jolt", cost: 2, rarity: "common", kind: "spell", blurb: "A small shock. Stuns briefly and resets charges.", spell: { type: "zap", radius: 2.5, dmg: 192, stun: 0.5 } },
-    { id: "arrows", name: "Pencil Rain", cost: 3, rarity: "common", kind: "spell", blurb: "A wide volley. The usual answer to imps and bats.", spell: { type: "arrows", radius: 3.5, dmg: 243, delay: 0.28 } },
-    { id: "fireball", name: "Comet Ink", cost: 4, rarity: "rare", kind: "spell", blurb: "A traveling blast with a medium burn radius.", spell: { type: "fireball", radius: 2.5, dmg: 689, speed: 16 } },
-    { id: "rocket", name: "Heavy Comet", cost: 6, rarity: "rare", kind: "spell", blurb: "Slow, small, and devastating where it lands.", spell: { type: "rocket", radius: 2.0, dmg: 1486, speed: 9 } },
-    { id: "the-log", name: "Rolling Ruler", cost: 2, rarity: "legendary", kind: "spell", blurb: "Rolls forward, smacking ground troops backward.", spell: { type: "log", radius: 1.6, dmg: 290, length: 11, knock: 2.2, speed: 12 } },
-    { id: "freeze", name: "Hard Pause", cost: 4, rarity: "epic", kind: "spell", blurb: "Locks a circle for four seconds, towers included.", spell: { type: "freeze", radius: 3.0, dmg: 95, duration: 4 } },
-    { id: "poison", name: "Ink Pool", cost: 4, rarity: "epic", kind: "spell", blurb: "Damage over time. Strong on clumps and side towers.", spell: { type: "poison", radius: 3.5, dps: 62, duration: 8 } },
-    { id: "lightning", name: "Bolt Trio", cost: 6, rarity: "epic", kind: "spell", blurb: "Three bolts seek the highest health in the circle.", spell: { type: "lightning", radius: 3.5, dmg: 877, stun: 0.5, hits: 3 } },
-    { id: "rage", name: "Crunch Time", cost: 2, rarity: "epic", kind: "spell", blurb: "Friends inside move and attack faster.", spell: { type: "rage", radius: 5.0, duration: 6 } },
-    { id: "goblin-barrel", name: "Gremlin Keg", cost: 3, rarity: "epic", kind: "spell", blurb: "Thrown anywhere. Three ink gremlins climb out.", spell: { type: "barrel", radius: 1.3, speed: 14 } },
-    { id: "graveyard", name: "Scrap Yard", cost: 5, rarity: "legendary", kind: "spell", blurb: "Notes crawl up inside the circle for several seconds.", spell: { type: "graveyard", radius: 4.0, duration: 8.5, every: 0.5 } },
-    { id: "tornado", name: "Draft Vortex", cost: 3, rarity: "epic", kind: "spell", blurb: "Pulls troops to the center. Can wake a back tower.", spell: { type: "tornado", radius: 5.5, dmg: 70, duration: 1.1, pull: 4.2 } },
+    { id: "fireball", name: "Comet Mark", cost: 4, rarity: "rare", kind: "spell", blurb: "A comet thrown from your tower. Medium blast on arrival.", spell: { type: "fireball", radius: 2.5, dmg: 688, crown: 159, speed: 14 } },
+    { id: "rocket", name: "Final Comet", cost: 6, rarity: "rare", kind: "spell", blurb: "A slow, heavy comet. Small radius, very high damage.", spell: { type: "rocket", radius: 2, dmg: 1484, crown: 342, speed: 8 } },
+    { id: "void", name: "Blank Field", cost: 5, rarity: "epic", kind: "spell", blurb: "Three dark strikes. Fewer targets means more damage each.", spell: { type: "void", radius: 2.5, duration: 4, dmg1: 696, crown1: 97, dmg24: 307, crown24: 51, dmg5: 153, crown5: 35 } },
+    { id: "snowball", name: "Bench Snowball", cost: 2, rarity: "common", kind: "spell", blurb: "Rolls in from your tower, knocks back, and slows for 3 seconds.", spell: { type: "snowball", radius: 2.5, dmg: 179, crown: 45, speed: 15, knock: 2, slow: 3, slowPow: 0.7 } },
+    { id: "vines", name: "Root Notes", cost: 3, rarity: "epic", kind: "spell", blurb: "After a short delay, roots the three toughest targets and pulls flyers to the ground.", spell: { type: "vines", radius: 2.5, dmg: 153, crown: 38, hits: 3, duration: 2, delay: 0.9 } },
+    { id: "zap", name: "Jolt", cost: 2, rarity: "common", kind: "spell", blurb: "An instant burst. Stuns for half a second and resets charges.", spell: { type: "zap", radius: 2.5, dmg: 192, crown: 48, stun: 0.5 } },
+    { id: "lightning", name: "Sky Bolts", cost: 6, rarity: "epic", kind: "spell", blurb: "Three bolts from the sky hit the highest health in the circle and stun.", spell: { type: "lightning", radius: 3.5, dmg: 1057, crown: 265, stun: 0.5, hits: 3, delay: 0.35 } },
 
     bld("cannon", "Courtyard Gun", 3, "common", "cannon", "Quick ground defense. Fades after 30 seconds."),
     bld("tesla", "Hidden Coil", 4, "common", "tesla", "Pops up to hit ground and air, then ducks when idle."),
@@ -146,11 +141,11 @@
   SA.FOCUS_MAX = 10;
   SA.FOCUS_RATE = 1 / 2.8;
   SA.DEPLOY_TIME = 1;
-  SA.DEFAULT_DECK = ["knight", "archers", "musketeer", "giant", "fireball", "arrows", "cannon", "minions"];
+  SA.DEFAULT_DECK = ["knight", "archers", "musketeer", "giant", "fireball", "zap", "cannon", "minions"];
   SA.AI_DECKS = {
-    easy: ["knight", "archers", "goblins", "spear-goblins", "cannon", "arrows", "bomber", "minions"],
-    medium: ["hog-rider", "musketeer", "valkyrie", "cannon", "fireball", "the-log", "skeletons", "mini-pekka"],
-    hard: ["hog-rider", "musketeer", "mega-knight", "electro-wizard", "fireball", "zap", "bats", "mini-pekka"],
+    easy: ["knight", "archers", "goblins", "cannon", "zap", "snowball", "bomber", "minions"],
+    medium: ["hog-rider", "musketeer", "valkyrie", "cannon", "fireball", "vines", "skeletons", "mini-pekka"],
+    hard: ["hog-rider", "musketeer", "mega-knight", "void", "rocket", "zap", "bats", "mini-pekka"],
   };
   SA.rarityColor = function (r) {
     if (r === "rare") return "#f08a24";
@@ -158,4 +153,42 @@
     if (r === "legendary") return "#f2c14e";
     return "#b7c0cc";
   };
+
+  const TOPIC_OF = {
+    knight: "Percents", archers: "Decimals", goblins: "Decimals", "spear-goblins": "Decimals",
+    skeletons: "Fractions", musketeer: "Reading", "mini-pekka": "Measurement", valkyrie: "Percents",
+    "hog-rider": "Percents", barbarians: "Percents", minions: "Decimals", "minion-horde": "Number Sense",
+    balloon: "Arithmetic", witch: "Fractions", "skeleton-army": "Number Sense", bomber: "Percents",
+    "baby-dragon": "Fractions", prince: "Ratios", wizard: "Reading", giant: "Arithmetic",
+    "giant-skeleton": "Big Division", pekka: "Arithmetic", golem: "Big Multiply", "ice-wizard": "Decimals",
+    "royal-giant": "Arithmetic", guards: "Fractions", princess: "Reading", "dark-prince": "Arithmetic",
+    "three-musketeers": "Big Multiply", "lava-hound": "Number Sense", "ice-spirit": "Fractions", miner: "Reading",
+    sparky: "Big Multiply", bowler: "Ratios", lumberjack: "Reading", "ice-golem": "Fractions",
+    "mega-minion": "Measurement", "dart-goblin": "Decimals", "goblin-gang": "Number Sense", "electro-wizard": "Reading",
+    "elite-barbarians": "Percents", bats: "Reading", "mega-knight": "Big Division",
+    fireball: "Percents", rocket: "Big Multiply", void: "Reading", snowball: "Fractions",
+    vines: "Ratios", zap: "Decimals", lightning: "Big Division",
+    cannon: "Percents", tesla: "Decimals", mortar: "Ratios", "inferno-tower": "Big Division",
+    "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement"
+  };
+  SA.TOPIC_ORDER = ["Reading", "Percents", "Decimals", "Fractions", "Ratios", "Arithmetic", "Big Multiply", "Big Division", "Measurement", "Number Sense"];
+  SA.TOPIC_COLOR = {
+    Reading: "#38bdf8", Percents: "#f472b6", Decimals: "#2dd4bf", Fractions: "#fb923c",
+    Ratios: "#a3e635", Arithmetic: "#f5c451", "Big Multiply": "#fb7185", "Big Division": "#818cf8",
+    Measurement: "#fbbf24", "Number Sense": "#c084fc"
+  };
+  CARDS.forEach(function (c) { c.topic = TOPIC_OF[c.id] || "Arithmetic"; });
+  function idsFor(topic) {
+    return CARDS.filter(function (c) { return c.topic === topic; }).map(function (c) { return c.id; });
+  }
+  SA.PRESET_DECKS = [
+    { name: "Balanced", blurb: "One card from each of eight topics.", cards: ["knight", "archers", "skeletons", "musketeer", "vines", "giant", "mini-pekka", "goblin-gang"] },
+    { name: "Fractions", blurb: "Eight fraction cards.", cards: idsFor("Fractions").slice(0, 8) },
+    { name: "Percents", blurb: "Eight percent cards.", cards: idsFor("Percents").slice(0, 8) },
+    { name: "Decimals", blurb: "Eight decimal cards.", cards: idsFor("Decimals").slice(0, 8) },
+    { name: "Reading", blurb: "Eight reading cards.", cards: idsFor("Reading").slice(0, 8) },
+    { name: "Arithmetic + Number Sense", blurb: "Whole-number work and comparisons.", cards: idsFor("Arithmetic").concat(idsFor("Number Sense")).slice(0, 8) },
+    { name: "Multiply & Division", blurb: "The big products and quotients.", cards: idsFor("Big Multiply").concat(idsFor("Big Division")) },
+    { name: "Ratios & Measurement", blurb: "Scales, lengths, and rates.", cards: idsFor("Ratios").concat(idsFor("Measurement")) }
+  ];
 })(typeof globalThis !== "undefined" ? globalThis : this);

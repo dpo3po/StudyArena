@@ -235,7 +235,7 @@
     const ease = pop < 1 ? 1 - Math.pow(1 - pop, 3) : 1;
     const px = u.x * s;
     const ground = u.y * s;
-    const lift = u.flying ? Math.sin((u.anim || 0) * 6) * s * 0.18 + s * 0.35 : (u.buried || 0) * h * 0.25;
+    const lift = (u.flying ? Math.sin((u.anim || 0) * 6) * s * 0.18 + s * 0.35 : (u.buried || 0) * h * 0.25) + (u.rooted ? s * 0.55 : 0);
     ctx.save();
     ctx.fillStyle = u.side === "player" ? "rgba(59,130,246,.45)" : "rgba(239,68,68,.45)";
     ctx.beginPath();
@@ -314,6 +314,28 @@
       ctx.beginPath();
       ctx.arc(x, y, (fx.radius || 2) * s, fx.t * 2, Math.PI * 2 + fx.t * 2);
       ctx.stroke();
+    } else if (fx.kind === "void" || fx.kind === "vines" || fx.kind === "sky") {
+      ctx.strokeStyle = fx.kind === "void" ? "#6d28d9" : fx.kind === "vines" ? "#16a34a" : "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, (fx.radius || 2) * s, 0, Math.PI * 2);
+      ctx.stroke();
+      if (fx.kind === "void") {
+        ctx.fillStyle = "rgba(76,29,149,.28)";
+        ctx.fill();
+      }
+    } else if (fx.kind === "voidhit") {
+      ctx.strokeStyle = "#c4b5fd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - s * 1.4);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    } else if (fx.kind === "snow") {
+      ctx.fillStyle = "rgba(224,242,254,.55)";
+      ctx.beginPath();
+      ctx.arc(x, y, (fx.radius || 2) * s * (0.4 + k), 0, Math.PI * 2);
+      ctx.fill();
     } else if (fx.kind === "poof") {
       ctx.fillStyle = "#f8fafc";
       for (let i = 0; i < 6; i++) {
@@ -373,19 +395,48 @@
         ctx.lineTo(i * s * 0.28, s * 0.16);
         ctx.stroke();
       }
+    } else if (p.kind === "snowball" || p.style === "snowball") {
+      const ang = Math.atan2((p.ty || p.y) - (p.oy || p.y), (p.tx || p.x) - (p.ox || p.x));
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.fillStyle = "rgba(186,230,253,.55)";
+      ctx.beginPath();
+      ctx.ellipse(-16, 0, 22, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-3, -3, 4, 0, Math.PI * 2);
+      ctx.fill();
     } else if (p.kind === "fireball" || p.kind === "rocket" || p.style === "fire" || p.style === "rocket") {
       const hot = p.kind === "rocket" || p.style === "rocket";
-      ctx.fillStyle = hot ? "rgba(244,63,94,.35)" : "rgba(251,146,60,.45)";
+      const ang = Math.atan2((p.ty || p.y) - (p.oy || p.y), (p.tx || p.x) - (p.ox || p.x));
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      const tail = ctx.createLinearGradient(hot ? -48 : -36, 0, 0, 0);
+      tail.addColorStop(0, "rgba(251,146,60,0)");
+      tail.addColorStop(1, hot ? "rgba(244,63,94,.9)" : "rgba(251,146,60,.95)");
+      ctx.fillStyle = tail;
       ctx.beginPath();
-      ctx.arc(x, y, s * 0.42, 0, Math.PI * 2);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(hot ? -52 : -38, hot ? 8 : 6);
+      ctx.lineTo(hot ? -52 : -38, hot ? -8 : -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = hot ? "rgba(244,63,94,.35)" : "rgba(251,146,60,.4)";
+      ctx.beginPath();
+      ctx.arc(0, 0, hot ? 16 : 14, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = hot ? "#fb7185" : "#fdba74";
       ctx.beginPath();
-      ctx.arc(x, y, s * 0.18, 0, Math.PI * 2);
+      ctx.arc(0, 0, hot ? 9 : 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#fff7d6";
       ctx.beginPath();
-      ctx.arc(x - 2, y - 2, s * 0.07, 0, Math.PI * 2);
+      ctx.arc(-2, -2, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (p.kind === "barrel" || p.style === "barrel") {
       ctx.translate(x, y);
@@ -458,6 +509,16 @@
     for (let i = 0; i < list.length; i++) {
       if (list[i].towerKind) this.tower(ctx, list[i], s, time);
       else this.actor(ctx, list[i], s);
+    }
+    for (let i = 0; i < match.units.length; i++) {
+      const u = match.units[i];
+      if (!u.rooted || u.dead) continue;
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(u.x * s, u.y * s);
+      ctx.quadraticCurveTo(u.x * s + 10, u.y * s - s * 0.4, u.x * s, u.y * s - s * 0.9);
+      ctx.stroke();
     }
     for (let i = 0; i < match.projectiles.length; i++) this.shot(ctx, match.projectiles[i], s);
     for (let i = 0; i < match.fx.length; i++) this.fx(ctx, match.fx[i], s);

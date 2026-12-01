@@ -501,21 +501,43 @@
     ctx.lineCap = "round";
     ctx.strokeStyle = INK;
     if (type === "zap" || type === "lightning") {
-      ctx.strokeStyle = "#fde68a";
+      ctx.strokeStyle = type === "lightning" ? "#facc15" : "#fde68a";
       ctx.beginPath();
       ctx.moveTo(-4, -14);
       ctx.lineTo(3, -2);
       ctx.lineTo(-3, 0);
       ctx.lineTo(6, 14);
       ctx.stroke();
-    } else if (type === "arrows") {
-      ctx.strokeStyle = "#334155";
-      for (let i = -1; i <= 1; i++) {
+      if (type === "lightning") {
         ctx.beginPath();
-        ctx.moveTo(i * 7, -12);
-        ctx.lineTo(i * 7, 12);
+        ctx.moveTo(6, -12);
+        ctx.lineTo(12, -2);
+        ctx.lineTo(8, 0);
+        ctx.lineTo(14, 10);
         ctx.stroke();
       }
+    } else if (type === "snowball") {
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0284c7";
+      ctx.stroke();
+    } else if (type === "void") {
+      ctx.fillStyle = "#4c1d95";
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ddd6fe";
+      ctx.stroke();
+    } else if (type === "vines") {
+      ctx.strokeStyle = "#166534";
+      ctx.beginPath();
+      ctx.moveTo(-8, 12);
+      ctx.quadraticCurveTo(0, -4, 0, -14);
+      ctx.moveTo(8, 12);
+      ctx.quadraticCurveTo(2, 0, 6, -12);
+      ctx.stroke();
     } else if (type === "fireball" || type === "rocket") {
       ctx.fillStyle = type === "rocket" ? "#e11d48" : "#f97316";
       ctx.beginPath();

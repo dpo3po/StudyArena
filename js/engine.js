@@ -314,49 +314,34 @@
   Match.prototype.castSpell = function (side, card, x, y) {
     const s = card.spell;
     this.emit("spell", { spell: s.type, side: side });
+    const king = this.towerOf(side, "king");
     if (s.type === "zap") {
       this.damageArea(side, x, y, s.radius, s.dmg, { stun: s.stun, air: true, crown: s.crown });
-      this.fx.push({ kind: "zap", x: x, y: y, t: 0, life: 0.28, radius: s.radius });
-      this.shake = Math.max(this.shake, 3);
-    } else if (s.type === "arrows") {
-      this.zones.push({ kind: "arrowstorm", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, crown: s.crown, t: 0, life: s.delay || 0.3, fired: false });
-      this.fx.push({ kind: "arrows", x: x, y: y, t: 0, life: 0.45, radius: s.radius });
-    } else if (s.type === "fireball" || s.type === "rocket") {
-      const king = this.towerOf(side, "king");
+      this.fx.push({ kind: "zap", x: x, y: y, t: 0, life: 0.45, radius: s.radius });
+      this.shake = Math.max(this.shake, 4);
+    } else if (s.type === "fireball" || s.type === "rocket" || s.type === "snowball") {
       this.projectiles.push({
-        kind: s.type, side: side, x: king.x, y: king.y, tx: x, ty: y,
+        kind: s.type, side: side, x: king.x, y: king.y - 0.4, ox: king.x, oy: king.y - 0.4, tx: x, ty: y,
         speed: s.speed, dmg: s.dmg, crown: s.crown, splash: s.radius, homing: false, alive: true, style: s.type,
+        knock: s.knock || 0, slow: s.slow || 0, slowPow: s.slowPow || 0.7,
       });
-    } else if (s.type === "log") {
-      const dir = side === "player" ? -1 : 1;
-      this.projectiles.push({
-        kind: "log", side: side, x: x, y: y - dir * (s.length || 10) * 0.15, dir: dir, speed: s.speed,
-        dmg: s.dmg, crown: s.crown, width: (s.width || 3.9) / 2, left: s.length || 10.1, knock: s.knock, hit: {}, alive: true, style: "log",
-      });
-    } else if (s.type === "freeze") {
-      this.zones.push({ kind: "freeze", side: side, x: x, y: y, radius: s.radius, t: 0, life: s.duration, dmgLeft: s.dmg, crown: s.crown });
-      this.fx.push({ kind: "freeze", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
-    } else if (s.type === "poison") {
-      this.zones.push({ kind: "poison", side: side, x: x, y: y, radius: s.radius, dps: s.dps, crown: s.crown, t: 0, life: s.duration, tick: 0 });
-      this.fx.push({ kind: "poison", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
     } else if (s.type === "lightning") {
-      this.lightning(side, x, y, s);
-    } else if (s.type === "rage") {
-      this.zones.push({ kind: "rage", side: side, x: x, y: y, radius: s.radius, t: 0, life: s.duration });
-      this.damageArea(side, x, y, s.radius, s.dmg || 0, { air: true, crown: s.crown });
-      this.fx.push({ kind: "rage", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
-    } else if (s.type === "barrel") {
-      const king = this.towerOf(side, "king");
-      this.projectiles.push({
-        kind: "barrel", side: side, x: king.x, y: king.y, tx: x, ty: y,
-        speed: s.speed, alive: true, style: "barrel", homing: false,
+      this.zones.push({ kind: "lightning", side: side, x: x, y: y, spell: s, t: 0, life: (s.delay || 0.35) + 0.45, delay: s.delay || 0.35, fired: false });
+      this.fx.push({ kind: "sky", x: x, y: y, t: 0, life: (s.delay || 0.35) + 0.4, radius: s.radius });
+    } else if (s.type === "void") {
+      this.zones.push({
+        kind: "void", side: side, x: x, y: y, radius: s.radius, t: 0, life: s.duration,
+        next: 1, strikes: 0,
+        dmg1: s.dmg1, crown1: s.crown1, dmg24: s.dmg24, crown24: s.crown24, dmg5: s.dmg5, crown5: s.crown5,
       });
-    } else if (s.type === "graveyard") {
-      this.zones.push({ kind: "graveyard", side: side, x: x, y: y, radius: s.radius, every: s.every, tick: 0.15, t: 0, life: s.duration });
-      this.fx.push({ kind: "grave", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
-    } else if (s.type === "tornado") {
-      this.zones.push({ kind: "tornado", side: side, x: x, y: y, radius: s.radius, pull: s.pull, dmg: s.dmg, crown: s.crown, t: 0, life: s.duration, didDmg: false });
-      this.fx.push({ kind: "tornado", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+      this.fx.push({ kind: "void", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "vines") {
+      this.zones.push({
+        kind: "vines", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, crown: s.crown,
+        t: 0, life: (s.delay || 0.9) + (s.duration || 2), delay: s.delay || 0.9, duration: s.duration || 2,
+        grabbed: false, ids: [], nextTick: -1,
+      });
+      this.fx.push({ kind: "vines", x: x, y: y, t: 0, life: (s.delay || 0.9) + (s.duration || 2), radius: s.radius });
     }
   };
 
@@ -508,6 +493,7 @@
       return;
     }
     vic.hp -= dmg;
+    if (vic.towerKind && vic.hp > 0) this.emit("towerhit", {});
     vic.flash = 0.12;
     vic.hpShow = 2.2;
     this.floaters.push({
@@ -754,6 +740,11 @@
     unit.flash = Math.max(0, unit.flash - dt);
     unit.hpShow = Math.max(0, unit.hpShow - dt);
     unit.freeze = Math.max(0, unit.freeze - dt);
+    if (unit.rooted) unit.rooted = Math.max(0, unit.rooted - dt);
+    if (unit.freeze <= 0 && unit.wasFlying) {
+      unit.flying = true;
+      unit.wasFlying = false;
+    }
     unit.slowT = Math.max(0, unit.slowT - dt);
     if (unit.slowT <= 0) unit.slowPow = 1;
     unit.rageT = Math.max(0, unit.rageT - dt);
@@ -988,10 +979,12 @@
       this.emit("deploy", { side: p.side, card: "goblin-barrel" });
       return;
     }
-    if (p.kind === "fireball" || p.kind === "rocket") {
-      this.damageArea(p.side, p.x, p.y, p.splash, p.dmg, { air: true, crown: p.crown });
-      this.fx.push({ kind: "boom", x: p.x, y: p.y, t: 0, life: 0.5, radius: p.splash, rocket: p.kind === "rocket" });
-      this.shake = Math.max(this.shake, p.kind === "rocket" ? 10 : 6);
+    if (p.kind === "fireball" || p.kind === "rocket" || p.kind === "snowball") {
+      const slowOpt = p.kind === "snowball" ? { slow: p.slow, slowPow: p.slowPow } : {};
+      this.damageArea(p.side, p.x, p.y, p.splash, p.dmg, Object.assign({ air: true, crown: p.crown }, slowOpt));
+      if (p.kind === "snowball") this.knockSnowball(p);
+      this.fx.push({ kind: p.kind === "snowball" ? "snow" : "boom", x: p.x, y: p.y, t: 0, life: 0.5, radius: p.splash, rocket: p.kind === "rocket" });
+      this.shake = Math.max(this.shake, p.kind === "rocket" ? 10 : 5);
       this.emit("explode", {});
       return;
     }
@@ -1007,6 +1000,74 @@
     if (p.style === "spark" || p.style === "bomb" || p.style === "shell") {
       this.fx.push({ kind: "boom", x: p.x, y: p.y, t: 0, life: 0.35, radius: p.splash || 0.6 });
     }
+  };
+
+  Match.prototype.knockSnowball = function (p) {
+    const dx = p.tx - p.ox;
+    const dy = p.ty - p.oy;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (u.dead || u.side === p.side || u.building) continue;
+      if (dist(p, u) > p.splash + (u.radius || 0) * 0.3) continue;
+      const push = (p.knock || 2) * (4 / (u.mass || 4));
+      u.x = clamp(u.x + ux * push, 0.4, 17.6);
+      u.y = clamp(u.y + uy * push, 0.4, 31.6);
+      u.chargeDist = 0;
+    }
+  };
+
+  Match.prototype.voidStrike = function (z) {
+    const hits = [];
+    const consider = (o) => {
+      if (!o || o.dead || o.side === z.side) return;
+      if (dist(z, o) <= z.radius + (o.radius || 0) * 0.25) hits.push(o);
+    };
+    for (let i = 0; i < this.units.length; i++) consider(this.units[i]);
+    for (let i = 0; i < this.towers.length; i++) consider(this.towers[i]);
+    const n = hits.length;
+    if (!n) return;
+    let dmg = z.dmg5;
+    let crown = z.crown5;
+    if (n === 1) { dmg = z.dmg1; crown = z.crown1; }
+    else if (n <= 4) { dmg = z.dmg24; crown = z.crown24; }
+    for (let i = 0; i < hits.length; i++) {
+      const o = hits[i];
+      this.hurt(o, o.towerKind ? crown : dmg, null, { crown: o.towerKind ? crown : null });
+      this.fx.push({ kind: "voidhit", x: o.x, y: o.y, t: 0, life: 0.35 });
+    }
+    this.shake = Math.max(this.shake, 4);
+  };
+
+  Match.prototype.vineGrab = function (z) {
+    const pool = [];
+    const consider = (o) => {
+      if (!o || o.dead || o.side === z.side) return;
+      if (dist(z, o) <= z.radius + (o.radius || 0) * 0.3) pool.push(o);
+    };
+    for (let i = 0; i < this.units.length; i++) consider(this.units[i]);
+    for (let i = 0; i < this.towers.length; i++) consider(this.towers[i]);
+    pool.sort(function (a, b) { return b.hp - a.hp; });
+    const picked = pool.slice(0, 3);
+    z.ids = picked.map(function (o) { return o.id; });
+    for (let i = 0; i < picked.length; i++) this.vineHit(picked[i], z, true);
+    z.nextTick = 1;
+    this.fx.push({ kind: "vinelock", x: z.x, y: z.y, t: 0, life: z.duration, ids: z.ids.slice() });
+  };
+
+  Match.prototype.vineHit = function (o, z, root) {
+    if (!o || o.dead) return;
+    if (root) {
+      o.freeze = Math.max(o.freeze || 0, z.duration);
+      o.rooted = z.duration;
+      if (o.flying) {
+        o.wasFlying = true;
+        o.flying = false;
+      }
+    }
+    this.hurt(o, o.towerKind ? z.crown : z.dmg, null, { crown: o.towerKind ? z.crown : null, stun: root ? 0.05 : 0 });
   };
 
   Match.prototype.stepZone = function (z, dt) {
@@ -1068,6 +1129,33 @@
         const a = Math.random() * Math.PI * 2;
         const r = Math.random() * z.radius * 0.85;
         this.spawnUnit(z.side, "skeleton", z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, false);
+      }
+      return;
+    }
+    if (z.kind === "lightning") {
+      if (!z.fired && z.t >= z.delay) {
+        z.fired = true;
+        this.lightning(z.side, z.x, z.y, z.spell);
+      }
+      return;
+    }
+    if (z.kind === "void") {
+      while (z.strikes < 3 && z.t >= 1 + z.strikes) {
+        z.strikes += 1;
+        this.voidStrike(z);
+      }
+      return;
+    }
+    if (z.kind === "vines") {
+      if (!z.grabbed && z.t >= z.delay) {
+        z.grabbed = true;
+        this.vineGrab(z);
+      } else if (z.grabbed && z.nextTick > 0) {
+        z.nextTick -= dt;
+        if (z.nextTick <= 0) {
+          z.nextTick = -1;
+          for (let i = 0; i < z.ids.length; i++) this.vineHit(this.findById(z.ids[i]), z, false);
+        }
       }
       return;
     }
@@ -1269,7 +1357,7 @@
     let best = null;
     for (let i = 0; i < affordable.length; i++) {
       const c = CARD[affordable[i].id];
-      if (!c.spell || c.spell.type === "rage" || c.spell.type === "barrel" || c.spell.type === "graveyard") continue;
+      if (!c.spell) continue;
       const r = c.spell.radius || 2;
       let cx = 0;
       let cy = 0;

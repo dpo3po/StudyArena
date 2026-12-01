@@ -46,6 +46,7 @@
       <p class="how">Drag a card onto your side of the river. In Battle, a correct answer deploys it. A miss shows a hint and the explanation, then you try again. The match waits.</p>
       <div class="row">
         <button type="button" id="sound-btn" class="tiny">Sound on</button>
+        <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="70" aria-label="Sound volume"></label>
         <button type="button" id="install-btn" class="tiny" hidden>Install</button>
       </div>
     </section>
@@ -58,12 +59,16 @@
       </header>
       <div id="slots" class="slots"></div>
       <p id="card-blurb" class="blurb">Tap a card to add it. Tap a filled slot to remove it. Eight cards, then save by going back.</p>
+      <p id="topic-summary" class="summary">No cards yet.</p>
+      <div id="presets" class="presets"></div>
       <div class="filters">
         <button type="button" data-kind="all" class="on">All</button>
         <button type="button" data-kind="troop">Troops</button>
         <button type="button" data-kind="spell">Spells</button>
         <button type="button" data-kind="building">Buildings</button>
+        <button type="button" id="sort-topic">Sort by topic</button>
       </div>
+      <div id="topic-filters" class="filters"></div>
       <div id="card-grid" class="grid"></div>
     </section>
 
@@ -93,20 +98,37 @@
           <span id="q-subject">Arithmetic</span>
           <button type="button" id="q-cancel">Cancel</button>
         </div>
-        <div class="q-scroll">
-          <p id="q-passage" class="passage"></p>
-          <p id="q-prompt"></p>
-          <div id="q-feedback" hidden>
-            <p id="q-hint"></p>
-            <p id="q-explain"></p>
-          </div>
-        </div>
+        <p id="q-card" class="card-note"></p>
+        <p id="q-passage" class="passage" hidden></p>
+        <p id="q-prompt"></p>
         <div id="q-choices" class="choices"></div>
-        <div class="pad-head">
-          <span>Scratchpad</span>
-          <button type="button" id="pad-clear">Clear</button>
+        <div id="q-miss" class="miss" hidden>
+          <p class="miss-title">Not quite — no Focus spent.</p>
+          <p id="q-explain"></p>
+          <button type="button" id="q-again" class="again">New question — same card</button>
         </div>
-        <canvas id="pad" aria-label="Scratchpad for stylus or finger"></canvas>
+        <button type="button" id="q-hint-btn" class="hint-btn">Hint (0/2 used)</button>
+        <div id="q-tips"></div>
+        <div class="pad-block">
+          <div class="pad-head">
+            <span>Scratchpad — write with your S Pen</span>
+            <div class="pad-tools">
+              <button type="button" id="pad-pen" class="on" aria-pressed="true">Pen</button>
+              <button type="button" id="pad-erase" aria-pressed="false">Eraser</button>
+              <button type="button" id="pad-undo">Undo</button>
+              <button type="button" id="pad-clear">Clear</button>
+            </div>
+          </div>
+          <canvas id="pad" aria-label="Lined scratchpad for finger, mouse, or S Pen"></canvas>
+          <p class="pad-note">Write right on the pad with a finger, mouse, or S Pen. Pen pressure changes the stroke, the eraser tool and the S Pen eraser end both erase, and Undo removes the last stroke.</p>
+        </div>
+        <button type="button" id="q-ask" class="ask">Ask Groky</button>
+        <div id="q-groky" class="groky" hidden>
+          <p class="groky-kicker">Offline walkthrough</p>
+          <p id="q-walk"></p>
+          <button type="button" id="q-send" class="ask">Send to Groky</button>
+        </div>
+        <p id="q-toast" class="toast" hidden>Copied, paste it to Groky</p>
       </div>
     </section>
   </div>

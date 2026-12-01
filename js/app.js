@@ -10,6 +10,9 @@
   let renderer = null;
   let sfx = new SA.Sfx();
   sfx.on = state.sound !== false;
+  sfx.setVolume((state.volume == null ? 70 : state.volume) / 100);
+  let deckTopic = "all";
+  let deckSort = false;
   let raf = 0;
   let last = 0;
   let pending = null;
@@ -33,9 +36,10 @@
         deck: validDeck(raw.deck) ? raw.deck : SA.DEFAULT_DECK.slice(),
         difficulty: raw.difficulty || "medium",
         sound: raw.sound !== false,
+        volume: typeof raw.volume === "number" ? raw.volume : 70,
       };
     } catch (e) {
-      return { wins: 0, losses: 0, draws: 0, crowns: 0, correct: 0, wrong: 0, streak: 0, best: 0, deck: SA.DEFAULT_DECK.slice(), difficulty: "medium", sound: true };
+      return { wins: 0, losses: 0, draws: 0, crowns: 0, correct: 0, wrong: 0, streak: 0, best: 0, deck: SA.DEFAULT_DECK.slice(), difficulty: "medium", sound: true, volume: 70 };
     }
   }
   function save() {
@@ -61,7 +65,8 @@
     document.querySelectorAll("[data-diff]").forEach(function (btn) {
       btn.classList.toggle("on", btn.getAttribute("data-diff") === state.difficulty);
     });
-    $("sound-btn").textContent = state.sound ? "Sound on" : "Sound off";
+    $("sound-btn").textContent = state.sound ? "Sound on" : "Muted";
+    $("vol").value = String(state.volume == null ? 70 : state.volume);
     $("deck-avg").textContent = avg(state.deck).toFixed(1);
   }
   function avg(ids) {
@@ -70,19 +75,31 @@
     return s / ids.length;
   }
 
+  function topicTag(card) {
+    const em = document.createElement("em");
+    em.className = "topic";
+    em.textContent = card.topic;
+    em.style.color = SA.TOPIC_COLOR[card.topic] || "#fff";
+    return em;
+  }
+
   function renderDeck() {
     const slots = $("slots");
     slots.innerHTML = "";
+    const counts = {};
     for (let i = 0; i < 8; i++) {
       const id = state.deck[i];
       const el = document.createElement("button");
       el.className = "slot";
       el.type = "button";
       if (id) {
+        const card = SA.CARD[id];
+        counts[card.topic] = (counts[card.topic] || 0) + 1;
         el.appendChild(thumb(id));
         const n = document.createElement("span");
-        n.textContent = SA.CARD[id].name;
+        n.textContent = card.name;
         el.appendChild(n);
+        el.appendChild(topicTag(card));
         el.addEventListener("click", function () {
           state.deck.splice(i, 1);
           renderDeck();
@@ -92,31 +109,93 @@
     }
     $("deck-count").textContent = state.deck.length + "/8";
     $("deck-elixir").textContent = state.deck.length ? avg(state.deck).toFixed(1) : "0";
-    const filter = document.querySelector(".filters .on");
+    const names = Object.keys(counts);
+    $("topic-summary").textContent = names.length
+      ? "This deck: " + names.map(function (t) { return t + " " + counts[t]; }).join(" · ")
+      : "This deck has no cards yet.";
+    const filter = document.querySelector("[data-kind].on");
     const kind = filter ? filter.getAttribute("data-kind") : "all";
     const grid = $("card-grid");
     grid.innerHTML = "";
-    SA.CARDS.forEach(function (card) {
-      if (kind !== "all" && card.kind !== kind) return;
+    const cards = SA.CARDS.slice().filter(function (card) {
+      if (kind !== "all" && card.kind !== kind) return false;
+      if (deckTopic !== "all" && card.topic !== deckTopic) return false;
+      return true;
+    });
+    if (deckSort) cards.sort(function (a, b) { return a.topic.localeCompare(b.topic) || a.name.localeCompare(b.name); });
+    cards.forEach(function (card) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "mini" + (state.deck.indexOf(card.id) >= 0 ? " in" : "");
+      const inDeck = state.deck.indexOf(card.id) >= 0;
+      b.className = "mini" + (inDeck ? " in" : "");
       b.style.borderColor = SA.rarityColor(card.rarity);
       b.appendChild(thumb(card.id));
       const cost = document.createElement("b");
       cost.textContent = card.cost;
       b.appendChild(cost);
+      if (inDeck) {
+        const badge = document.createElement("i");
+        badge.className = "badge";
+        badge.textContent = "IN DECK";
+        b.appendChild(badge);
+      }
       const name = document.createElement("span");
       name.textContent = card.name;
       b.appendChild(name);
+      b.appendChild(topicTag(card));
       b.addEventListener("click", function () {
         const at = state.deck.indexOf(card.id);
         if (at >= 0) state.deck.splice(at, 1);
         else if (state.deck.length < 8) state.deck.push(card.id);
-        $("card-blurb").textContent = card.name + " · " + card.blurb;
+        $("card-blurb").textContent = card.name + " · " + card.topic + " · " + card.blurb;
         renderDeck();
       });
       grid.appendChild(b);
+    });
+    renderPresets();
+  }
+
+  function renderPresets() {
+    const box = $("presets");
+    box.innerHTML = "";
+    const label = document.createElement("p");
+    label.className = "preset-label";
+    label.textContent = "Preset study decks — the test has ten topics, and a deck holds eight.";
+    box.appendChild(label);
+    SA.PRESET_DECKS.forEach(function (preset) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset";
+      const strong = document.createElement("strong");
+      strong.textContent = preset.name;
+      const span = document.createElement("span");
+      span.textContent = preset.blurb;
+      b.appendChild(strong);
+      b.appendChild(span);
+      b.addEventListener("click", function () {
+        state.deck = preset.cards.slice();
+        save();
+        renderDeck();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderTopicFilters() {
+    const box = $("topic-filters");
+    box.innerHTML = "";
+    ["all"].concat(SA.TOPIC_ORDER).forEach(function (topic) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = topic === "all" ? "All topics" : topic;
+      b.className = deckTopic === topic ? "on" : "";
+      if (topic !== "all") b.style.color = deckTopic === topic ? "" : SA.TOPIC_COLOR[topic];
+      b.addEventListener("click", function () {
+        deckTopic = topic;
+        renderTopicFilters();
+        renderDeck();
+      });
+      box.appendChild(b);
     });
   }
 
@@ -182,9 +261,9 @@
     match.update(dt);
     while (match.events.length) {
       const ev = match.events.shift();
-      if (ev.type === "deploy" || ev.type === "spell" || ev.type === "hit" || ev.type === "shot" || ev.type === "explode" || ev.type === "crown" || ev.type === "fight" || ev.type === "banner" || ev.type === "slam") {
-        sfx.play(ev.type === "spell" || ev.type === "explode" || ev.type === "slam" ? "explode" : ev.type);
-      }
+      if (ev.type === "spell") sfx.play(ev.data && ev.data.spell ? ev.data.spell : "fireball");
+      else if (ev.type === "shot") sfx.play("arrow");
+      else if (ev.type === "hit" || ev.type === "deploy" || ev.type === "towerhit" || ev.type === "crown") sfx.play(ev.type);
     }
     const preview = drag ? {
       showZone: true,
@@ -259,6 +338,7 @@
       const name = document.createElement("span");
       name.textContent = card.name;
       el.appendChild(name);
+      el.appendChild(topicTag(card));
       bindCard(el, i);
       hand.appendChild(el);
     }
@@ -350,51 +430,115 @@
     }
   }
 
-  function pickQuestion() {
-    const subject = Math.random() < 0.5 ? "arithmetic" : "reading";
-    const bank = SA.QUESTIONS[subject];
+  function pickQuestion(topic) {
+    const all = SA.QUESTIONS.arithmetic.concat(SA.QUESTIONS.reading);
+    let bank = all.filter(function (q) { return q.topic === topic; });
+    if (!bank.length) bank = topic === "Reading" ? SA.QUESTIONS.reading : SA.QUESTIONS.arithmetic;
     let q = bank[Math.floor(Math.random() * bank.length)];
-    for (let n = 0; n < 6 && state._recent && state._recent.indexOf(q.id) >= 0; n++) {
+    for (let n = 0; n < 8 && state._recent && state._recent.indexOf(q.id) >= 0 && bank.length > 1; n++) {
       q = bank[Math.floor(Math.random() * bank.length)];
     }
     state._recent = state._recent || [];
     state._recent.push(q.id);
-    if (state._recent.length > 8) state._recent.shift();
+    if (state._recent.length > 12) state._recent.shift();
     return q;
   }
 
-  function openQuestion() {
-    question = pickQuestion();
-    question.misses = [];
-    $("q-subject").textContent = question.subject === "reading" ? "Reading" : "Arithmetic";
+  function cardLead(card) {
+    if (!card) return "";
+    const land = card.kind === "spell"
+      ? "Answer it right and it launches from your tower."
+      : card.kind === "building"
+        ? "Answer it right and it drops on your side of the river."
+        : "Answer it right and it deploys on your side.";
+    return card.name + " — " + card.blurb + " " + land + " A miss spends no Focus.";
+  }
+
+  function paintQuestion(keepPad) {
+    const card = pending ? SA.CARD[pending.id] : null;
+    question = pickQuestion(card ? card.topic : "Arithmetic");
+    question.hintsUsed = 0;
+    question.revealed = false;
+    question.picked = null;
+    $("q-subject").textContent = (card ? card.name + " · " : "") + question.topic;
+    $("q-card").textContent = cardLead(card);
     $("q-passage").hidden = !question.passage;
     $("q-passage").textContent = question.passage || "";
     $("q-prompt").textContent = question.prompt;
-    $("q-feedback").hidden = true;
+    $("q-miss").hidden = true;
+    $("q-groky").hidden = true;
+    $("q-toast").hidden = true;
+    $("q-tips").innerHTML = "";
+    $("q-hint-btn").disabled = false;
+    $("q-hint-btn").textContent = "Hint (0/2 used)";
     const box = $("q-choices");
     box.innerHTML = "";
     question.choices.forEach(function (text, i) {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = text;
+      const label = document.createElement("span");
+      label.textContent = text;
+      b.appendChild(label);
       b.addEventListener("click", function () { answer(i, b); });
       box.appendChild(b);
     });
-    clearPad();
+    if (!keepPad) clearPad();
+    else requestAnimationFrame(fitPad);
     $("question").hidden = false;
   }
 
+  function openQuestion() { paintQuestion(false); }
+
+  function showTip(text) {
+    const p = document.createElement("p");
+    p.className = "tip";
+    p.textContent = text;
+    $("q-tips").appendChild(p);
+  }
+
+  function useHint() {
+    if (!question || question.hintsUsed >= 2) return;
+    question.hintsUsed += 1;
+    showTip(question.hintsUsed === 1 ? question.hint1 : question.hint2);
+    $("q-hint-btn").textContent = "Hint (" + question.hintsUsed + "/2 used)";
+    if (question.hintsUsed >= 2) $("q-hint-btn").disabled = true;
+  }
+
+  function revealWrong(picked) {
+    question.revealed = true;
+    question.picked = picked;
+    const buttons = $("q-choices").querySelectorAll("button");
+    buttons.forEach(function (b, i) {
+      b.disabled = true;
+      const label = b.querySelector("span");
+      if (i === question.answer) {
+        b.classList.add("good");
+        label.textContent = "✓ " + question.choices[i];
+        const badge = document.createElement("em");
+        badge.className = "ok-badge";
+        badge.textContent = "✓ CORRECT ANSWER";
+        b.appendChild(badge);
+      } else if (i === picked) {
+        b.classList.add("bad");
+        label.textContent = "✕ " + question.choices[i];
+      }
+    });
+    $("q-explain").textContent = question.explain;
+    $("q-again").textContent = "New " + question.topic + " question — same card";
+    $("q-miss").hidden = false;
+    if (!$("q-tips").childElementCount) showTip(question.hint1);
+  }
+
   function answer(i, btn) {
-    if (!question || !pending) return;
+    if (!question || !pending || question.revealed) return;
     if (i === question.answer) {
       btn.classList.add("good");
+      const label = btn.querySelector("span");
+      if (label) label.textContent = "✓ " + question.choices[i];
       sfx.play("correct");
-      const first = question.misses.length === 0;
       state.correct += 1;
-      if (first) {
-        state.streak += 1;
-        state.best = Math.max(state.best, state.streak);
-      }
+      state.streak += 1;
+      state.best = Math.max(state.best, state.streak);
       const p = pending;
       match.paused = false;
       match.deploy("player", p.id, p.x, p.y, p.index);
@@ -404,17 +548,82 @@
       buildHand();
       setTimeout(function () { $("question").hidden = true; }, 280);
     } else {
-      btn.classList.add("bad");
-      btn.disabled = true;
-      question.misses.push(i);
       state.wrong += 1;
       state.streak = 0;
       save();
       sfx.play("wrong");
-      $("q-feedback").hidden = false;
-      $("q-hint").textContent = "Hint: " + question.hint;
-      $("q-explain").textContent = question.explain;
+      revealWrong(i);
     }
+  }
+
+  function showGroky() {
+    if (!question) return;
+    $("q-walk").textContent = question.walk;
+    $("q-groky").hidden = false;
+    $("q-groky").scrollIntoView({ block: "nearest" });
+  }
+
+  function shareText() {
+    const card = pending ? SA.CARD[pending.id] : null;
+    const lines = [
+      "StudyArena question for Groky",
+      "Topic: " + question.topic,
+      card ? "Card: " + card.name : "",
+      question.passage ? "Passage:\n" + question.passage : "",
+      "Question: " + question.prompt,
+      "Choices:",
+      question.choices.map(function (c, i) { return (i + 1) + ". " + c; }).join("\n"),
+      question.picked == null ? "I have not chosen yet." : "I chose: " + question.choices[question.picked],
+      "Please walk me through it without just handing me the letter."
+    ];
+    return lines.filter(Boolean).join("\n\n");
+  }
+
+  function toast(text) {
+    $("q-toast").hidden = false;
+    $("q-toast").textContent = text;
+  }
+
+  function padBlob() {
+    return new Promise(function (resolve) {
+      compositePad();
+      pad.toBlob(function (blob) { resolve(blob); }, "image/png");
+    });
+  }
+
+  function sendToGroky() {
+    if (!question) return;
+    const text = shareText();
+    padBlob().then(function (blob) {
+      const file = blob ? new File([blob], "scratchpad.png", { type: "image/png" }) : null;
+      const payload = { title: "StudyArena question", text: text };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
+      if (navigator.share) {
+        navigator.share(payload).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyShare(text);
+        });
+        return;
+      }
+      copyShare(text);
+    });
+  }
+
+  function copyShare(text) {
+    const done = function () { toast("Copied, paste it to Groky"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
+  }
+
+  function fallbackCopy(text, done) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } catch (e) { /* still show the toast so the text is selected */ }
+    document.body.removeChild(area);
+    done();
   }
 
   function openResult() {
@@ -430,6 +639,7 @@
     } else state.draws += 1;
     state.crowns += you;
     save();
+    sfx.play(match.winner === "player" ? "win" : match.winner === "enemy" ? "lose" : "wrong");
     $("result-title").textContent = title;
     $("result-sub").textContent = you + " crowns to " + foe + (match.winReason === "sudden" ? " · sudden death" : "");
     $("result").hidden = false;
@@ -438,24 +648,54 @@
 
   const pad = $("pad");
   const pctx = pad.getContext("2d");
+  const ink = document.createElement("canvas");
+  const ictx = ink.getContext("2d");
   let drawing = false;
   let lastPt = null;
+  let padTool = "pen";
+  let strokeErase = false;
+  const undoStack = [];
 
+  function stylusErase(e) {
+    if (!e || e.pointerType !== "pen") return false;
+    const button = e.button || 0;
+    const buttons = e.buttons || 0;
+    return button === 5 || button === 2 || (buttons & 32) !== 0 || (buttons & 4) !== 0;
+  }
+  function setPadTool(next) {
+    padTool = next;
+    $("pad-pen").classList.toggle("on", next === "pen");
+    $("pad-erase").classList.toggle("on", next === "erase");
+    $("pad-pen").setAttribute("aria-pressed", next === "pen" ? "true" : "false");
+    $("pad-erase").setAttribute("aria-pressed", next === "erase" ? "true" : "false");
+  }
   function fitPad() {
     const r = pad.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(2, Math.round(r.width * dpr));
     const h = Math.max(2, Math.round(r.height * dpr));
+    const snap = ink.width ? ink.toDataURL() : "";
     if (pad.width !== w || pad.height !== h) {
       pad.width = w;
       pad.height = h;
+      ink.width = w;
+      ink.height = h;
+      if (snap) {
+        const img = new Image();
+        img.onload = function () { ictx.drawImage(img, 0, 0, w, h); compositePad(); };
+        img.src = snap;
+      }
     }
     pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paper();
+    ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    compositePad();
   }
   function paper() {
     const w = pad.getBoundingClientRect().width;
     const h = pad.getBoundingClientRect().height;
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pctx.fillStyle = "#fffaf0";
     pctx.fillRect(0, 0, w, h);
     pctx.strokeStyle = "rgba(96,165,250,.35)";
@@ -471,13 +711,35 @@
     pctx.moveTo(28, 0);
     pctx.lineTo(28, h);
     pctx.stroke();
+    pctx.drawImage(ink, 0, 0, w, h);
   }
+  function compositePad() { paper(); }
   function clearPad() {
     if (pad.getBoundingClientRect().width < 2) {
       requestAnimationFrame(clearPad);
       return;
     }
     fitPad();
+    undoStack.length = 0;
+    ictx.setTransform(1, 0, 0, 1, 0, 0);
+    ictx.clearRect(0, 0, ink.width, ink.height);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    compositePad();
+  }
+  function rememberStroke() {
+    if (!ink.width) return;
+    undoStack.push(ictx.getImageData(0, 0, ink.width, ink.height));
+    if (undoStack.length > 30) undoStack.shift();
+  }
+  function undoPad() {
+    const snap = undoStack.pop();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    ictx.setTransform(1, 0, 0, 1, 0, 0);
+    ictx.clearRect(0, 0, ink.width, ink.height);
+    if (snap) ictx.putImageData(snap, 0, 0);
+    ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    compositePad();
   }
   function pos(e) {
     const r = pad.getBoundingClientRect();
@@ -488,30 +750,51 @@
     if (e.pointerType === "pen") penDown = true;
     pad.setPointerCapture(e.pointerId);
     drawing = true;
+    rememberStroke();
+    strokeErase = padTool === "erase" || stylusErase(e);
     lastPt = pos(e);
     e.preventDefault();
   });
   pad.addEventListener("pointermove", function (e) {
     if (!drawing) return;
+    const erase = strokeErase || stylusErase(e);
     const pts = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     pts.forEach(function (ev) {
       const p = pos(ev);
-      pctx.strokeStyle = "#1e3a8a";
-      pctx.lineWidth = 1.2 + p.p * 2.4;
-      pctx.lineCap = "round";
-      pctx.beginPath();
-      pctx.moveTo(lastPt.x, lastPt.y);
-      pctx.lineTo(p.x, p.y);
-      pctx.stroke();
+      ictx.lineCap = "round";
+      ictx.lineJoin = "round";
+      if (erase) {
+        ictx.globalCompositeOperation = "destination-out";
+        ictx.strokeStyle = "rgba(0,0,0,1)";
+        ictx.lineWidth = 12 + p.p * 10;
+      } else {
+        ictx.globalCompositeOperation = "source-over";
+        ictx.strokeStyle = "#1e3a8a";
+        ictx.lineWidth = 1.2 + p.p * 2.4;
+      }
+      ictx.beginPath();
+      ictx.moveTo(lastPt.x, lastPt.y);
+      ictx.lineTo(p.x, p.y);
+      ictx.stroke();
       lastPt = p;
     });
+    ictx.globalCompositeOperation = "source-over";
+    compositePad();
   });
   function stopDraw(e) {
     if (e.pointerType === "pen") penDown = false;
     drawing = false;
+    strokeErase = false;
   }
   pad.addEventListener("pointerup", stopDraw);
   pad.addEventListener("pointercancel", stopDraw);
+  $("pad-pen").addEventListener("click", function () { setPadTool("pen"); });
+  $("pad-erase").addEventListener("click", function () { setPadTool("erase"); });
+  $("pad-undo").addEventListener("click", undoPad);
+  $("q-hint-btn").addEventListener("click", useHint);
+  $("q-again").addEventListener("click", function () { paintQuestion(true); });
+  $("q-ask").addEventListener("click", showGroky);
+  $("q-send").addEventListener("click", sendToGroky);
 
   document.querySelectorAll("[data-mode]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -539,10 +822,26 @@
   $("sound-btn").addEventListener("click", function () {
     state.sound = !state.sound;
     sfx.on = state.sound;
+    sfx.setVolume(state.volume / 100);
     save();
     paintMenu();
     if (state.sound) sfx.play("ui");
   });
+  $("vol").addEventListener("input", function () {
+    state.volume = Number($("vol").value);
+    sfx.setVolume(state.volume / 100);
+    if (state.volume === 0) state.sound = false;
+    else state.sound = true;
+    sfx.on = state.sound;
+    save();
+    paintMenu();
+  });
+  $("sort-topic").addEventListener("click", function () {
+    deckSort = !deckSort;
+    $("sort-topic").classList.toggle("on", deckSort);
+    renderDeck();
+  });
+  renderTopicFilters();
   $("q-cancel").addEventListener("click", function () {
     if (match) match.paused = false;
     pending = null;
@@ -572,8 +871,35 @@
 
   paintMenu();
   show("menu");
-  const scene = new URLSearchParams(location.search).get("scene");
-  if (scene === "fight" || scene === "question") {
+  const params = new URLSearchParams(location.search);
+  const scene = params.get("scene");
+  if (scene === "spell") {
+    start("practice");
+    match.phase = "battle";
+    match.countT = 0;
+    match.aiCd = 9999;
+    match.focus.player = 10;
+    ["knight", "archer", "minion"].forEach(function (key, i) {
+      const u = match.spawnUnit("enemy", key, 8.2 + i * 0.9, 13.2, false);
+      if (u) { u.deploy = 0; u.freeze = 30; }
+    });
+    const id = params.get("id") || "fireball";
+    match.hands.player[0] = id;
+    match.deploy("player", id, 9, 13.4, 0);
+    const frames = { fireball: 36, rocket: 70, snowball: 32, void: 68, vines: 78, zap: 4, lightning: 30 };
+    for (let i = 0; i < (frames[id] || 20); i++) match.update(1 / 60);
+    match.paused = true;
+    buildHand();
+  } else if (scene === "deck") {
+    if (params.get("topic")) deckTopic = params.get("topic");
+    if (params.get("sort") === "topic") {
+      deckSort = true;
+      $("sort-topic").classList.add("on");
+    }
+    renderTopicFilters();
+    show("deck");
+    renderDeck();
+  } else if (scene === "fight" || scene === "question") {
     start(scene === "question" ? "battle" : "practice");
     match.phase = "battle";
     match.countT = 0;
@@ -590,6 +916,18 @@
     } else {
       match.hands.player[0] = "knight";
       tryPlay(0, 8, 22);
+      const reveal = params.get("reveal");
+      if (reveal === "wrong" && question) {
+        const wrong = question.answer === 0 ? 1 : 0;
+        const buttons = $("q-choices").querySelectorAll("button");
+        answer(wrong, buttons[wrong]);
+      }
+      const hintCount = Number(params.get("hints") || 0);
+      for (let n = 0; n < hintCount; n++) useHint();
+      if (params.get("ask") === "1") {
+        showGroky();
+        $("question").scrollTop = Math.max(0, $("q-groky").offsetTop - 12);
+      }
     }
   }
 })();
