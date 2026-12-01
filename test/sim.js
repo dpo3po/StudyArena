@@ -9,6 +9,21 @@ const SA = sandbox.StudyArena;
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
 
 assert(SA.CARDS.length === 62, "card count " + SA.CARDS.length);
+{
+  const pocket = new SA.Match({ mode: "practice", deck: SA.DEFAULT_DECK });
+  pocket.phase = "battle";
+  const foeLeft = pocket.towers.filter(function (t) { return t.side === "enemy" && t.towerKind === "princess" && t.x < 9; })[0];
+  assert(!pocket.validPlacement("player", "knight", 4, 11), "no pocket yet");
+  foeLeft.dead = true;
+  assert(pocket.validPlacement("player", "knight", 4, 11), "left pocket");
+  assert(!pocket.validPlacement("player", "knight", 14, 11), "other lane stays closed");
+  assert(!pocket.validPlacement("player", "knight", 4, 4), "not past the tower");
+  assert(pocket.validPlacement("player", "zap", 4, 4), "spell anywhere");
+  const mine = pocket.towers.filter(function (t) { return t.side === "player" && t.towerKind === "princess" && t.x >= 9; })[0];
+  mine.dead = true;
+  assert(pocket.validPlacement("enemy", "knight", 14, 20), "ai pocket");
+  assert(!pocket.validPlacement("enemy", "knight", 4, 20), "ai other lane");
+}
 const spellIds = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
 assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning,arrows,poison,quake,log", "spells " + spellIds.join());
 const ids = {};

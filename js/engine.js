@@ -169,6 +169,27 @@
     return y <= R0 - 0.05;
   };
 
+  Match.prototype.pockets = function (side) {
+    const out = [];
+    for (let i = 0; i < this.towers.length; i++) {
+      const t = this.towers[i];
+      if (t.towerKind !== "princess" || !t.dead || t.side === side) continue;
+      const left = t.x < 9;
+      if (side === "player") out.push({ x0: left ? 0 : 9, x1: left ? 9 : W, y0: t.y, y1: R0 });
+      else out.push({ x0: left ? 0 : 9, x1: left ? 9 : W, y0: R1, y1: t.y });
+    }
+    return out;
+  };
+
+  Match.prototype.inPocket = function (side, x, y) {
+    const list = this.pockets(side);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) return true;
+    }
+    return false;
+  };
+
   Match.prototype.blockedByTower = function (x, y) {
     for (let i = 0; i < this.towers.length; i++) {
       const t = this.towers[i];
@@ -183,7 +204,7 @@
     if (!card) return false;
     if (x < 0.4 || x > W - 0.4 || y < 0.4 || y > H - 0.4) return false;
     if (card.kind === "spell" || card.deployAnywhere) return true;
-    if (!this.ownSide(side, x, y)) return false;
+    if (!this.ownSide(side, x, y) && !this.inPocket(side, x, y)) return false;
     if (inRiver(x, y)) return false;
     if (this.blockedByTower(x, y)) return false;
     if (card.kind === "building") {
@@ -1426,6 +1447,13 @@
       const score = (c.kind === "troop" ? 2 : 0) + (c.summons && U[c.summons[0].unit] && U[c.summons[0].unit].targets === "buildings" ? 4 : 0) + c.cost * 0.2;
       const ps = (pc.kind === "troop" ? 2 : 0) + (pc.summons && U[pc.summons[0].unit] && U[pc.summons[0].unit].targets === "buildings" ? 4 : 0) + pc.cost * 0.2;
       if (score > ps) pick = affordable[i];
+    }
+    const pockets = this.pockets(side);
+    if (pockets.length && pick && CARD[pick.id].kind !== "spell" && Math.random() < 0.6) {
+      const pocket = pockets[Math.floor(Math.random() * pockets.length)];
+      const px = (pocket.x0 + pocket.x1) / 2;
+      const py = (pocket.y0 + pocket.y1) / 2;
+      if (this.deploy(side, pick.id, px, py, pick.i).ok) return;
     }
     const lane = Math.random() < 0.5 ? 4.1 : 13.9;
     const y = R0 - 1.15;

@@ -745,6 +745,12 @@
       ctx.fillRect(0, A.R1 * s, w, (A.H - A.R1) * s);
       ctx.fillStyle = "rgba(220,38,38,.28)";
       ctx.fillRect(0, 0, w, A.R1 * s);
+      const pockets = match.pockets("player");
+      ctx.fillStyle = "rgba(59,130,246,.34)";
+      for (let i = 0; i < pockets.length; i++) {
+        const p = pockets[i];
+        ctx.fillRect(p.x0 * s, p.y0 * s, (p.x1 - p.x0) * s, (p.y1 - p.y0) * s);
+      }
     }
     for (let i = 0; i < match.fx.length; i++) if (match.fx[i].kind === "scorch") this.fx(ctx, match.fx[i], s);
     const list = [];
