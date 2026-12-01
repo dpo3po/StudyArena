@@ -72,7 +72,10 @@
 
   function show(id) {
     ["menu", "deck", "match"].forEach(function (name) {
-      $(name).hidden = name !== id;
+      const el = $(name);
+      const on = name === id;
+      el.hidden = !on;
+      el.style.display = on ? "flex" : "none";
     });
   }
 
@@ -149,7 +152,7 @@
       if (id) {
         const card = SA.CARD[id];
         counts[card.topic] = (counts[card.topic] || 0) + 1;
-        el.appendChild(thumb(id));
+        try { el.appendChild(thumb(id)); } catch (err) { el.textContent = card.name; }
         const n = document.createElement("span");
         n.textContent = card.name;
         el.appendChild(n);
@@ -183,7 +186,7 @@
       const inDeck = state.deck.indexOf(card.id) >= 0;
       b.className = "mini" + (inDeck ? " in" : "");
       b.style.borderColor = SA.rarityColor(card.rarity);
-      b.appendChild(thumb(card.id));
+      try { b.appendChild(thumb(card.id)); } catch (err) { /* keep the name if a portrait fails */ }
       const cost = document.createElement("b");
       cost.textContent = card.cost;
       b.appendChild(cost);
