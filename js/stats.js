@@ -72,7 +72,7 @@
   C["three-musketeers"].summons = [{ unit: "trio", n: 3 }];
 
   const spells = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
-  if (spells.join() !== "fireball,rocket,void,snowball,vines,zap,lightning") {
+  if (spells.join() !== "fireball,rocket,void,snowball,vines,zap,lightning,arrows,poison,quake,log") {
     throw new Error("spell roster changed: " + spells.join());
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

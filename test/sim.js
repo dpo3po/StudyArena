@@ -8,9 +8,9 @@ for (const f of ["js/cards.js", "js/stats.js", "js/questions.js", "js/engine.js"
 const SA = sandbox.StudyArena;
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
 
-assert(SA.CARDS.length === 58, "card count " + SA.CARDS.length);
+assert(SA.CARDS.length === 62, "card count " + SA.CARDS.length);
 const spellIds = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
-assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning", "spells " + spellIds.join());
+assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning,arrows,poison,quake,log", "spells " + spellIds.join());
 const ids = {};
 SA.CARDS.forEach((c) => {
   assert(!ids[c.id], "dup " + c.id);

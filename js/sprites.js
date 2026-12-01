@@ -642,6 +642,28 @@
       ctx.beginPath();
       ctx.arc(-3, -3, 4, 0, Math.PI * 2);
       ctx.fill();
+    } else if (type === "arrows") {
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.4;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-10, i * 5);
+        ctx.lineTo(10, i * 5 - 6);
+        ctx.stroke();
+      }
+    } else if (type === "poison") {
+      ctx.fillStyle = "#84cc16";
+      ctx.beginPath();
+      ctx.arc(0, 2, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (type === "quake") {
+      ctx.strokeStyle = "#a16207";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.arc(0, 0, 12, 0.2, 2.4);
+      ctx.stroke();
     } else if (type === "log") {
       ctx.fillStyle = "#a16207";
       ctx.fillRect(-16, -5, 32, 10);

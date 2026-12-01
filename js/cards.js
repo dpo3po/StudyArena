@@ -121,6 +121,10 @@
     { id: "vines", name: "Root Notes", cost: 3, rarity: "epic", kind: "spell", blurb: "After a short delay, roots the three toughest targets and pulls flyers to the ground.", spell: { type: "vines", radius: 2.5, dmg: 153, crown: 38, hits: 3, duration: 2, delay: 0.9 } },
     { id: "zap", name: "Jolt", cost: 2, rarity: "common", kind: "spell", blurb: "An instant burst. Stuns for half a second and resets charges.", spell: { type: "zap", radius: 2.5, dmg: 192, crown: 48, stun: 0.5 } },
     { id: "lightning", name: "Sky Bolts", cost: 6, rarity: "epic", kind: "spell", blurb: "Three bolts from the sky hit the highest health in the circle and stun.", spell: { type: "lightning", radius: 3.5, dmg: 1057, crown: 265, stun: 0.5, hits: 3, delay: 0.35 } },
+    { id: "arrows", name: "Margin Notes", cost: 3, rarity: "common", kind: "spell", blurb: "Three waves of notes. Hits flyers and buildings. No push.", spell: { type: "arrows", radius: 3.5, dmg: 122, crown: 31, waves: 3 } },
+    { id: "poison", name: "Ink Cloud", cost: 4, rarity: "epic", kind: "spell", blurb: "Ink ticks on everything in the puddle, buildings included.", spell: { type: "poison", radius: 3.5, dps: 75, crown: 18, duration: 8 } },
+    { id: "quake", name: "Desk Quake", cost: 3, rarity: "rare", kind: "spell", blurb: "Three ground pulses. Buildings take extra. Troops slow.", spell: { type: "quake", radius: 3.5, dmg: 92, buildingDmg: 230, crown: 46, pulses: 3, slow: 3, slowPow: 0.5 } },
+    { id: "log", name: "Rolling Ruler", cost: 2, rarity: "legendary", kind: "spell", blurb: "A ruler rolls down the lane, shoving ground troops.", spell: { type: "log", dmg: 290, crown: 48, knock: 1.5, width: 1.9, speed: 8 } },
 
     bld("cannon", "Courtyard Gun", 3, "common", "cannon", "Quick ground defense. Fades after 30 seconds."),
     bld("tesla", "Hidden Coil", 4, "common", "tesla", "Pops up to hit ground and air, then ducks when idle."),
@@ -168,6 +172,7 @@
     "elite-barbarians": "Percents", bats: "Reading", "mega-knight": "Big Division",
     fireball: "Percents", rocket: "Big Multiply", void: "Reading", snowball: "Fractions",
     vines: "Ratios", zap: "Decimals", lightning: "Big Division",
+    arrows: "Reading", poison: "Decimals", quake: "Measurement", log: "Arithmetic",
     cannon: "Percents", tesla: "Decimals", mortar: "Ratios", "inferno-tower": "Big Division",
     "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement"
   };
@@ -189,6 +194,6 @@
     { name: "Reading", blurb: "Eight reading cards.", cards: idsFor("Reading").slice(0, 8) },
     { name: "Arithmetic + Number Sense", blurb: "Whole-number work and comparisons.", cards: idsFor("Arithmetic").concat(idsFor("Number Sense")).slice(0, 8) },
     { name: "Multiply & Division", blurb: "The big products and quotients.", cards: idsFor("Big Multiply").concat(idsFor("Big Division")) },
-    { name: "Ratios & Measurement", blurb: "Scales, lengths, and rates.", cards: idsFor("Ratios").concat(idsFor("Measurement")) }
+    { name: "Ratios & Measurement", blurb: "Scales, lengths, and rates.", cards: idsFor("Ratios").concat(idsFor("Measurement")).slice(0, 8) }
   ];
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -347,6 +347,22 @@
         grabbed: false, ids: [], nextTick: -1,
       });
       this.fx.push({ kind: "vines", x: x, y: y, t: 0, life: (s.delay || 0.9) + (s.duration || 2), radius: s.radius });
+    } else if (s.type === "arrows") {
+      this.zones.push({ kind: "arrows", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, crown: s.crown, t: 0, life: 1.2, waves: s.waves || 3, next: 0.12, fired: 0 });
+      this.fx.push({ kind: "arrows", x: x, y: y, t: 0, life: 1.1, radius: s.radius });
+    } else if (s.type === "poison") {
+      this.zones.push({ kind: "poison", side: side, x: x, y: y, radius: s.radius, dps: s.dps, crown: s.crown, t: 0, life: s.duration, tick: 0.05 });
+      this.fx.push({ kind: "poison", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "quake") {
+      this.zones.push({ kind: "quake", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, buildingDmg: s.buildingDmg, crown: s.crown, slow: s.slow, slowPow: s.slowPow, t: 0, life: 3.1, pulses: s.pulses || 3, next: 0.15, fired: 0 });
+      this.fx.push({ kind: "quake", x: x, y: y, t: 0, life: 3, radius: s.radius });
+      this.shake = Math.max(this.shake, 5);
+    } else if (s.type === "log") {
+      const dir = side === "player" ? -1 : 1;
+      this.projectiles.push({
+        kind: "log", side: side, x: x, y: y, dir: dir, speed: s.speed, left: 12, width: s.width,
+        dmg: s.dmg, crown: s.crown, knock: s.knock, hit: {}, alive: true, style: "log",
+      });
     }
   };
 
@@ -624,11 +640,14 @@
     const hitOne = function (o) {
       if (!o || o.dead || o.side === side) return;
       if (!opt.air && o.flying) return;
+      if (opt.noAir && o.flying) return;
       if (opt.groundOnly && (o.flying || o.towerKind || o.building)) return;
       if (dist({ x: x, y: y }, o) <= radius + (o.radius || 0) * 0.3) {
         const hitOpt = Object.assign({}, opt);
         if (o.towerKind && opt.crown != null) hitOpt.crown = opt.crown;
-        self.hurt(o, dmg, null, hitOpt);
+        let amount = dmg;
+        if (o.building && !o.towerKind && opt.buildingDmg) amount = opt.buildingDmg;
+        self.hurt(o, amount, null, hitOpt);
       }
     };
     for (let i = 0; i < this.units.length; i++) hitOne(this.units[i]);
@@ -1119,6 +1138,30 @@
         z.fired = true;
         this.damageArea(z.side, z.x, z.y, z.radius, z.dmg, { air: true, crown: z.crown });
         this.emit("explode", {});
+      }
+      return;
+    }
+    if (z.kind === "arrows") {
+      if (z.fired < z.waves && z.t >= z.next) {
+        z.fired += 1;
+        z.next += 0.32;
+        this.damageArea(z.side, z.x, z.y, z.radius, z.dmg, { air: true, crown: z.crown });
+        this.fx.push({ kind: "arrowwave", x: z.x, y: z.y, t: 0, life: 0.28, radius: z.radius });
+      }
+      return;
+    }
+    if (z.kind === "quake") {
+      if (z.fired < z.pulses && z.t >= z.next) {
+        z.fired += 1;
+        z.next += 1;
+        this.damageArea(z.side, z.x, z.y, z.radius, z.dmg, { noAir: true, crown: z.crown, buildingDmg: z.buildingDmg });
+        for (let i = 0; i < this.units.length; i++) {
+          const u = this.units[i];
+          if (u.dead || u.side === z.side || u.flying) continue;
+          if (dist(z, u) <= z.radius + (u.radius || 0)) { u.slowT = z.slow; u.slowPow = z.slowPow; }
+        }
+        this.fx.push({ kind: "quakepulse", x: z.x, y: z.y, t: 0, life: 0.35, radius: z.radius });
+        this.shake = Math.max(this.shake, 4);
       }
       return;
     }
