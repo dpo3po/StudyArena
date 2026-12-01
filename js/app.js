@@ -554,7 +554,8 @@
   window.addEventListener("resize", function () { if (match) fit(); fitPad(); });
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
+    var scopeUrl = new URL("./", location.href);
+    navigator.serviceWorker.register(new URL("sw.js", scopeUrl).href, { scope: scopeUrl.href }).catch(function () {});
   }
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", function (e) {

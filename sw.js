@@ -1,26 +1,30 @@
-const CACHE = "studyarena-v3";
+const CACHE = "studyarena-v4";
+const ROOT = new URL("./", self.location);
+function asset(path) {
+  return new URL(path, ROOT).href;
+}
 const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./css/app.css",
-  "./js/cards.js",
-  "./js/stats.js",
-  "./js/questions.js",
-  "./js/engine.js",
-  "./js/sprites.js",
-  "./js/render.js",
-  "./js/audio.js",
-  "./js/app.js",
-  "./fonts/lilita.ttf",
-  "./fonts/source-sans-400.ttf",
-  "./fonts/source-sans-600.ttf",
-  "./fonts/source-sans-700.ttf",
-  "./icons/favicon-32.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  asset("./"),
+  asset("index.html"),
+  asset("manifest.webmanifest"),
+  asset("css/app.css"),
+  asset("js/cards.js"),
+  asset("js/stats.js"),
+  asset("js/questions.js"),
+  asset("js/engine.js"),
+  asset("js/sprites.js"),
+  asset("js/render.js"),
+  asset("js/audio.js"),
+  asset("js/app.js"),
+  asset("fonts/lilita.ttf"),
+  asset("fonts/source-sans-400.ttf"),
+  asset("fonts/source-sans-600.ttf"),
+  asset("fonts/source-sans-700.ttf"),
+  asset("icons/favicon-32.png"),
+  asset("icons/icon-192.png"),
+  asset("icons/icon-512.png"),
+  asset("icons/icon-maskable-512.png"),
+  asset("icons/apple-touch-icon.png")
 ];
 
 self.addEventListener("install", function (event) {
@@ -43,7 +47,7 @@ self.addEventListener("fetch", function (event) {
         const copy = res.clone();
         caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
         return res;
-      }).catch(function () { return caches.match("./index.html"); });
+      }).catch(function () { return caches.match(asset("index.html")); });
     })
   );
 });

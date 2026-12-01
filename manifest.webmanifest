@@ -2,6 +2,7 @@
   "name": "StudyArena",
   "short_name": "StudyArena",
   "description": "Accuplacer Arithmetic & Reading, played as a tower battle.",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -22,7 +22,9 @@ Fonts are [Lilita One](fonts/OFL-lilita.txt) and [Source Sans 3](fonts/OFL-sourc
 
 ## Host it
 
-**GitHub Pages.** Push the folder to a repository, then Settings → Pages → Deploy from the branch that contains `index.html`. The site URL is the start URL.
+**GitHub Pages.** Push this folder to `dpo3po/StudyArena` and set Pages to deploy from the `main` branch, folder `/` (root). A `.nojekyll` file is included so Pages serves the files as-is. The live URL is `https://dpo3po.github.io/StudyArena/`.
+
+Asset URLs, the manifest, and the service worker are resolved from the page’s own directory, so the same files work at the site root locally and under the `/StudyArena/` subpath. The service worker scope is that directory.
 
 **Netlify.** Drag the folder onto [app.netlify.com/drop](https://app.netlify.com/drop), or connect the repo with the publish directory set to the project root. No build command.
 
