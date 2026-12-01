@@ -979,6 +979,10 @@
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     var scopeUrl = new URL("./", location.href);
     navigator.serviceWorker.register(new URL("sw.js", scopeUrl).href, { scope: scopeUrl.href }).catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
   }
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", function (e) {

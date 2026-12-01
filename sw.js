@@ -1,4 +1,4 @@
-const CACHE = "studyarena-v10";
+const CACHE = "studyarena-v11";
 const ROOT = new URL("./", self.location);
 function asset(path) {
   return new URL(path, ROOT).href;
@@ -42,12 +42,16 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then(function (hit) {
-      return hit || fetch(event.request).then(function (res) {
+    fetch(event.request, { cache: "no-store" }).then(function (res) {
+      if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
-        return res;
-      }).catch(function () { return caches.match(asset("index.html")); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(event.request).then(function (hit) {
+        return hit || caches.match(asset("index.html"));
+      });
     })
   );
 });
