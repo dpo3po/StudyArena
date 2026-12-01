@@ -81,6 +81,21 @@
   }
 
   function colors(team) {
+    if (team === "neutral") {
+      return {
+        cloth: "#d6d3d1",
+        deep: "#57534e",
+        trim: "#f5f5f4",
+        skin: "#f6c7a4",
+        skinD: "#e0a67c",
+        metal: "#e8eef6",
+        metalD: "#94a3b8",
+        gold: "#f5c451",
+        wood: "#b47843",
+        woodD: "#7a4a24",
+        ink: INK,
+      };
+    }
     const blue = team !== "enemy";
     return {
       cloth: blue ? "#3b82f6" : "#ef4444",

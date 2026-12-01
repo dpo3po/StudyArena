@@ -321,12 +321,14 @@
     if (s.type === "zap") {
       this.damageArea(side, x, y, s.radius, s.dmg, { stun: s.stun, air: true, crown: s.crown });
       this.fx.push({ kind: "zap", x: x, y: y, t: 0, life: 0.45, radius: s.radius });
-      this.shake = Math.max(this.shake, 4);
+      this.fx.push({ kind: "scorch", x: x, y: y, t: 0, life: 1.1, radius: s.radius * 0.55, tint: "zap" });
+      this.shake = Math.max(this.shake, 3);
     } else if (s.type === "fireball" || s.type === "rocket" || s.type === "snowball") {
       this.projectiles.push({
         kind: s.type, side: side, x: king.x, y: king.y - 0.4, ox: king.x, oy: king.y - 0.4, tx: x, ty: y,
         speed: s.speed, dmg: s.dmg, crown: s.crown, splash: s.radius, homing: false, alive: true, style: s.type,
         knock: s.knock || 0, slow: s.slow || 0, slowPow: s.slowPow || 0.7,
+        total: Math.hypot(x - king.x, y - (king.y - 0.4)) || 1, gone: 0, trail: 0,
       });
     } else if (s.type === "lightning") {
       this.zones.push({ kind: "lightning", side: side, x: x, y: y, spell: s, t: 0, life: (s.delay || 0.35) + 0.45, delay: s.delay || 0.35, fired: false });
@@ -752,6 +754,14 @@
       unit.flying = true;
       unit.wasFlying = false;
     }
+    if (unit.kbx || unit.kby) {
+      const ease = 1 - Math.pow(0.04, dt / 0.22);
+      unit.x = clamp(unit.x + unit.kbx * ease, 0.4, 17.6);
+      unit.y = clamp(unit.y + unit.kby * ease, 0.4, 31.6);
+      unit.kbx *= 1 - ease;
+      unit.kby *= 1 - ease;
+      if (Math.hypot(unit.kbx, unit.kby) < 0.02) { unit.kbx = 0; unit.kby = 0; }
+    }
     unit.slowT = Math.max(0, unit.slowT - dt);
     if (unit.slowT <= 0) unit.slowPow = 1;
     unit.rageT = Math.max(0, unit.rageT - dt);
@@ -983,6 +993,14 @@
     } else {
       p.x += (dx / d) * step;
       p.y += (dy / d) * step;
+      p.gone = (p.gone || 0) + step;
+      if (p.kind === "fireball" || p.kind === "rocket" || p.kind === "snowball") {
+        p.trail = (p.trail || 0) - dt;
+        if (p.trail <= 0 && this.fx.length < 160) {
+          p.trail = 0.04;
+          this.fx.push({ kind: "trail", style: p.kind, x: p.x, y: p.y, t: 0, life: 0.28, radius: 0.35 });
+        }
+      }
     }
   };
 
@@ -998,8 +1016,10 @@
       const slowOpt = p.kind === "snowball" ? { slow: p.slow, slowPow: p.slowPow } : {};
       this.damageArea(p.side, p.x, p.y, p.splash, p.dmg, Object.assign({ air: true, crown: p.crown }, slowOpt));
       if (p.kind === "snowball") this.knockSnowball(p);
-      this.fx.push({ kind: p.kind === "snowball" ? "snow" : "boom", x: p.x, y: p.y, t: 0, life: 0.5, radius: p.splash, rocket: p.kind === "rocket" });
-      this.shake = Math.max(this.shake, p.kind === "rocket" ? 10 : 5);
+      const burst = p.kind === "snowball" ? "snow" : "boom";
+      this.fx.push({ kind: burst, x: p.x, y: p.y, t: 0, life: p.kind === "rocket" ? 0.7 : 0.5, radius: p.splash, rocket: p.kind === "rocket" });
+      this.fx.push({ kind: "scorch", x: p.x, y: p.y, t: 0, life: 2.2, radius: p.splash, tint: p.kind });
+      this.shake = Math.max(this.shake, p.kind === "rocket" ? 11 : p.kind === "snowball" ? 3 : 6);
       this.emit("explode", {});
       return;
     }
@@ -1027,9 +1047,10 @@
       const u = this.units[i];
       if (u.dead || u.side === p.side || u.building) continue;
       if (dist(p, u) > p.splash + (u.radius || 0) * 0.3) continue;
-      const push = (p.knock || 2) * (4 / (u.mass || 4));
-      u.x = clamp(u.x + ux * push, 0.4, 17.6);
-      u.y = clamp(u.y + uy * push, 0.4, 31.6);
+      const mass = u.mass || 4;
+      const push = Math.min(1.8, p.knock || 1.8) * Math.min(1, 1.15 / mass);
+      u.kbx = (u.kbx || 0) + ux * push;
+      u.kby = (u.kby || 0) + uy * push;
       u.chargeDist = 0;
     }
   };
@@ -1074,15 +1095,17 @@
 
   Match.prototype.vineHit = function (o, z, root) {
     if (!o || o.dead) return;
-    if (root) {
+    const fixed = !!(o.building || o.towerKind);
+    if (root && !fixed) {
       o.freeze = Math.max(o.freeze || 0, z.duration);
       o.rooted = z.duration;
       if (o.flying) {
         o.wasFlying = true;
         o.flying = false;
       }
+      this.fx.push({ kind: "vinewrap", x: o.x, y: o.y, ox: z.x, oy: z.y, t: 0, life: z.duration });
     }
-    this.hurt(o, o.towerKind ? z.crown : z.dmg, null, { crown: o.towerKind ? z.crown : null, stun: root ? 0.05 : 0 });
+    this.hurt(o, o.towerKind ? z.crown : z.dmg, null, { crown: o.towerKind ? z.crown : null, stun: root && !fixed ? 0.05 : 0 });
   };
 
   Match.prototype.stepZone = function (z, dt) {
@@ -1461,6 +1484,7 @@
   };
 
   SA.ARENA = { W: W, H: H, R0: R0, R1: R1, BRIDGES: BRIDGES };
+  SA.formation = offsets;
   SA.Match = Match;
   SA.bridgeNear = bridgeNear;
   SA.inRiver = inRiver;

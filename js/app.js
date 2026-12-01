@@ -258,21 +258,42 @@
 
   function thumb(id) {
     const c = document.createElement("canvas");
-    c.width = 72;
-    c.height = 72;
+    c.width = 200;
+    c.height = 250;
     const ctx = c.getContext("2d");
     const card = SA.CARD[id];
-    ctx.clearRect(0, 0, 72, 72);
+    const sky = ctx.createLinearGradient(0, 0, 0, 250);
+    sky.addColorStop(0, "#bae6fd");
+    sky.addColorStop(0.55, "#7dd3fc");
+    sky.addColorStop(1, "#1e3a5f");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 200, 250);
     if (card.kind === "spell") {
-      ctx.translate(36, 36);
-      ctx.scale(1.7, 1.7);
+      const glow = ctx.createRadialGradient(100, 120, 8, 100, 120, 110);
+      glow.addColorStop(0, "rgba(255,255,255,.85)");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(100, 120, 110, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(100, 125);
+      ctx.scale(4.6, 4.6);
       SA.drawSpellGlyph(ctx, card.spell.type);
+      ctx.restore();
     } else {
       const visual = SA.UNITS[card.summons[0].unit].visual;
-      ctx.translate(36, 66);
-      ctx.scale(0.78, 0.78);
-      SA.drawActor(ctx, visual, "player", { gait: 0.2, moving: true, swing: 0 });
+      ctx.save();
+      ctx.translate(100, 268);
+      ctx.scale(4.4, 4.4);
+      SA.drawActor(ctx, visual, "neutral", { gait: 0.4, moving: false, swing: 0, front: true, yaw: 0.42 });
+      ctx.restore();
     }
+    const vignette = ctx.createRadialGradient(100, 110, 40, 100, 120, 150);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,.45)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, 200, 250);
     return c;
   }
 
@@ -322,13 +343,7 @@
       else if (ev.type === "shot") sfx.play("arrow");
       else if (ev.type === "hit" || ev.type === "deploy" || ev.type === "towerhit" || ev.type === "crown") sfx.play(ev.type);
     }
-    const preview = drag ? {
-      showZone: true,
-      x: drag.tx,
-      y: drag.ty,
-      valid: drag.valid,
-      radius: drag.radius,
-    } : (selected ? { showZone: true } : null);
+    const preview = drag && drag.moved ? ghostPreview(drag) : (selected ? { showZone: true } : null);
     renderer.draw(match, preview, now / 1000);
     paintHud();
     if (match.over && $("result").hidden && !pending) openResult();
@@ -421,7 +436,8 @@
       }
       sfx.ensure();
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* still track on document */ }
-      drag = { index: index, id: id, pointer: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tx: 9, ty: 24, valid: false, radius: 0.8 };
+      drag = { index: index, id: id, el: el, pointer: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tx: 9, ty: 24, valid: false, radius: 0.8 };
+      el.classList.add("dim");
       selected = index;
       document.addEventListener("pointermove", trackDrag);
       document.addEventListener("pointerup", finishDrag);
@@ -442,16 +458,61 @@
     if (e) pointToTile(e);
     const d = drag;
     drag = null;
+    if (d.el) d.el.classList.remove("dim");
     if (!d.moved) return;
+    if (e && overHand(e)) return;
     tryPlay(d.index, d.tx, d.ty);
+  }
+
+  function overHand(e) {
+    const dock = document.querySelector(".dock");
+    if (!dock) return false;
+    return e.clientY >= dock.getBoundingClientRect().top;
+  }
+
+  function ghostPreview(d) {
+    const card = SA.CARD[d.id];
+    const spell = card.kind === "spell";
+    const ghosts = [];
+    if (!spell && card.summons) {
+      const parts = [];
+      card.summons.forEach(function (s) {
+        for (let i = 0; i < s.n; i++) parts.push(s.unit);
+      });
+      const off = SA.formation(parts.length);
+      parts.forEach(function (unit, i) {
+        const src = SA.UNITS[unit];
+        if (!src) return;
+        ghosts.push({
+          visual: src.visual,
+          x: d.tx + off[i][0],
+          y: d.ty + off[i][1],
+          radius: src.radius || 0.5,
+          flying: !!src.flying,
+        });
+      });
+    }
+    return {
+      showZone: true,
+      spell: spell,
+      x: d.tx,
+      y: d.ty,
+      valid: d.valid,
+      radius: d.radius,
+      name: card.name,
+      visual: ghosts[0] ? ghosts[0].visual : "knight",
+      ghosts: ghosts,
+    };
   }
 
   function pointToTile(e) {
     const canvas = $("arena");
     const r = canvas.getBoundingClientRect();
     const lift = e.pointerType === "pen" ? 28 : 72;
-    const x = ((e.clientX - r.left) / r.width) * 18;
-    const y = ((e.clientY - lift - r.top) / r.height) * 32;
+    let x = ((e.clientX - r.left) / r.width) * 18;
+    let y = ((e.clientY - lift - r.top) / r.height) * 32;
+    x = Math.max(0.5, Math.min(17.5, Math.round(x * 2) / 2));
+    y = Math.max(0.5, Math.min(31.5, Math.round(y * 2) / 2));
     drag.tx = x;
     drag.ty = y;
     const card = SA.CARD[drag.id];
@@ -950,6 +1011,28 @@
     for (let i = 0; i < (frames[id] || 20); i++) match.update(1 / 60);
     match.paused = true;
     buildHand();
+  } else if (scene === "ghost") {
+    start("practice");
+    match.phase = "battle";
+    match.countT = 0;
+    match.aiCd = 9999;
+    match.paused = true;
+    const id = params.get("id") || "goblins";
+    match.hands.player[0] = id;
+    buildHand();
+    const card = SA.CARD[id];
+    drag = {
+      index: 0,
+      id: id,
+      moved: true,
+      tx: Number(params.get("x") || 8),
+      ty: Number(params.get("y") || 22),
+      valid: true,
+      radius: card.spell ? card.spell.radius : (SA.UNITS[card.summons[0].unit].radius || 0.5),
+    };
+    drag.valid = params.get("bad") === "1" ? false : match.validPlacement("player", id, drag.tx, drag.ty);
+    const handCard = document.querySelector(".hand-card");
+    if (handCard) handCard.classList.add("dim");
   } else if (scene === "start") {
     start("practice");
     match.phase = "battle";
