@@ -42,7 +42,7 @@
         <button type="button" data-diff="medium" class="on">Medium</button>
         <button type="button" data-diff="hard">Hard</button>
       </div>
-      <button type="button" id="open-deck" class="ghost">Deck · <span id="deck-avg">3.4</span> focus</button>
+      <button type="button" id="open-deck" class="ghost"><span id="deck-label">Deck 1</span> · <span id="deck-avg">3.4</span> focus</button>
       <p class="how">Drag a card onto your side of the river. In Battle, a correct answer deploys it. A miss shows a hint and the explanation, then you try again. The match waits.</p>
       <div class="row">
         <button type="button" id="sound-btn" class="tiny">Sound on</button>
@@ -57,6 +57,8 @@
         <strong>Deck <span id="deck-count">0/8</span></strong>
         <span id="deck-elixir">0</span>
       </header>
+      <div id="deck-slots" class="deck-slots"></div>
+      <label class="rename">Name <input id="deck-name" maxlength="18" autocomplete="off" aria-label="Deck name"></label>
       <div id="slots" class="slots"></div>
       <p id="card-blurb" class="blurb">Tap a card to add it. Tap a filled slot to remove it. Eight cards, then save by going back.</p>
       <p id="topic-summary" class="summary">No cards yet.</p>
@@ -73,20 +75,27 @@
     </section>
 
     <section id="match" hidden>
-      <header class="hud">
-        <div id="you-crowns" class="crowns" aria-label="Your crowns"></div>
-        <div id="clock">3:00</div>
-        <div id="foe-crowns" class="crowns" aria-label="Rival crowns"></div>
-      </header>
-      <div id="stage"><canvas id="arena"></canvas></div>
+      <div id="stage">
+        <canvas id="arena"></canvas>
+        <header class="hud">
+          <div id="foe-crowns" class="crowns" aria-label="Rival crowns"></div>
+          <div id="you-crowns" class="crowns" aria-label="Your crowns"></div>
+          <div class="clock-wrap">
+            <small>Time left</small>
+            <div id="clock">3:00</div>
+          </div>
+        </header>
+      </div>
       <div id="countdown" class="overlay-banner" hidden>3</div>
       <div id="banner" class="banner" hidden></div>
-      <div class="focus">
-        <span id="focus-num">5</span>
-        <div class="track"><div id="focus-fill"></div><div class="ticks"></div></div>
-        <span class="focus-name">Focus</span>
+      <div class="dock">
+        <div id="hand" class="hand"></div>
+        <div class="focus">
+          <span id="focus-num">5</span>
+          <div class="track"><div id="focus-fill"></div><div class="ticks"></div></div>
+          <span class="focus-name">Max: 10</span>
+        </div>
       </div>
-      <div id="hand" class="hand"></div>
       <div id="result" class="sheet" hidden>
         <h2 id="result-title">Victory</h2>
         <p id="result-sub"></p>

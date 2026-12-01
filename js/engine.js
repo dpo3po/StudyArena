@@ -88,12 +88,12 @@
     this.aiCd = 1.1;
     this._id = 1;
     this._recentQ = [];
-    this.placeTower("player", "king", 9, 28.85, 1.62);
-    this.placeTower("player", "princess", 3.5, 23.85, 1.18);
-    this.placeTower("player", "princess", 14.5, 23.85, 1.18);
-    this.placeTower("enemy", "king", 9, 3.15, 1.62);
-    this.placeTower("enemy", "princess", 3.5, 8.15, 1.18);
-    this.placeTower("enemy", "princess", 14.5, 8.15, 1.18);
+    this.placeTower("player", "king", 9, 28.6, 2);
+    this.placeTower("player", "princess", 3.5, 23.5, 1.5);
+    this.placeTower("player", "princess", 14.5, 23.5, 1.5);
+    this.placeTower("enemy", "king", 9, 3.4, 2);
+    this.placeTower("enemy", "princess", 3.5, 8.5, 1.5);
+    this.placeTower("enemy", "princess", 14.5, 8.5, 1.5);
     this.deal("player", this.playerDeck);
     this.deal("enemy", this.aiDeck);
   }
@@ -304,6 +304,9 @@
       anim: Math.random(),
       vx: 0,
       vy: 0,
+      aimX: 0,
+      aimY: side === "player" ? -1 : 1,
+      jiggle: 0,
       moving: false,
       attacking: false,
     };
@@ -466,6 +469,8 @@
     unit.y += (dy / d) * m;
     unit.vx = dx / d;
     unit.vy = dy / d;
+    unit.aimX = dx / d;
+    unit.aimY = dy / d;
     unit.moving = m > 0.002;
     if (unit.charge && unit.moving) unit.chargeDist += m;
     if (inRiver(unit.x, unit.y)) {
@@ -495,6 +500,7 @@
     vic.hp -= dmg;
     if (vic.towerKind && vic.hp > 0) this.emit("towerhit", {});
     vic.flash = 0.12;
+    vic.jiggle = 0.16;
     vic.hpShow = 2.2;
     this.floaters.push({
       text: String(Math.round(dmg)),
@@ -738,6 +744,7 @@
     }
     unit.anim += dt;
     unit.flash = Math.max(0, unit.flash - dt);
+    unit.jiggle = Math.max(0, (unit.jiggle || 0) - dt);
     unit.hpShow = Math.max(0, unit.hpShow - dt);
     unit.freeze = Math.max(0, unit.freeze - dt);
     if (unit.rooted) unit.rooted = Math.max(0, unit.rooted - dt);
@@ -751,6 +758,9 @@
     if (unit.jumpCd > 0) unit.jumpCd -= dt;
     if (unit.deploy > 0) {
       unit.deploy -= dt;
+      if (unit.deploy <= 0) {
+        this.fx.push({ kind: "dust", x: unit.x, y: unit.y, t: 0, life: 0.42, radius: unit.radius || 0.5 });
+      }
       if (unit.deploy <= 0 && unit.deploySplash) {
         this.damageArea(unit.side, unit.x, unit.y, unit.deploySplash.radius, unit.deploySplash.dmg, { air: true, stun: unit.deploySplash.stun || 0 });
         this.fx.push({ kind: "slam", x: unit.x, y: unit.y, t: 0, life: 0.4, radius: unit.deploySplash.radius });
@@ -831,6 +841,11 @@
     }
     if (ranged || unit.building) {
       unit.moving = false;
+      const adx = target.x - unit.x;
+      const ady = target.y - unit.y;
+      const ad = Math.hypot(adx, ady) || 1;
+      unit.aimX = adx / ad;
+      unit.aimY = ady / ad;
       if (!unit.building && unit.charge) {
         /* keep charge until the hit lands */
       }

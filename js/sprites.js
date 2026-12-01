@@ -16,7 +16,25 @@
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = fill;
     ctx.fill();
-    ink(ctx, wob || 3.2);
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,.62)";
+    ctx.beginPath();
+    ctx.ellipse(x - rx * 0.32, y - ry * 0.4, rx * 0.55, ry * 0.42, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.34)";
+    ctx.beginPath();
+    ctx.ellipse(x + rx * 0.08, y + ry * 0.42, rx * 0.78, ry * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * 0.9, ry * 0.9, 0, -1.15, 0.15);
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.lineWidth = Math.max(1.1, Math.min(rx, ry) * 0.14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ink(ctx, wob || 2.6);
   }
   function poly(ctx, pts, fill) {
     ctx.beginPath();
@@ -83,18 +101,42 @@
     const t = state.gait || 0;
     const moving = !!state.moving;
     const swing = state.swing || 0;
-    let leg = moving ? Math.sin(t * 10) : 0;
-    let arm = moving ? -leg * 0.65 : Math.sin(t * 2) * 0.08;
-    let bob = moving ? Math.abs(Math.sin(t * 10)) * -3.2 : Math.sin(t * 2.2) * -1.2;
+    let phase = moving ? "walk" : "idle";
+    let leg = moving ? Math.sin(t * 9) : 0;
+    let arm = moving ? -leg * 0.9 : Math.sin(t * 2.2) * 0.12;
+    let bob = moving ? Math.abs(Math.sin(t * 9)) * -4.5 : Math.sin(t * 2.3) * -1.6;
+    let lunge = 0;
     if (swing > 0) {
       const p = 1 - Math.min(1, swing / 0.42);
-      if (p < 0.38) arm = -1.45 * (p / 0.38);
-      else if (p < 0.58) arm = -1.45 + 2.9 * ((p - 0.38) / 0.2);
-      else arm = 1.45 * (1 - (p - 0.58) / 0.42);
-      bob -= 1.5;
-      leg *= 0.3;
+      if (p < 0.34) {
+        phase = "windup";
+        arm = -1.7 * (p / 0.34);
+        lunge = -6 * (p / 0.34);
+      } else if (p < 0.56) {
+        phase = "strike";
+        const u = (p - 0.34) / 0.22;
+        arm = -1.7 + 3.4 * u;
+        lunge = -6 + 16 * u;
+      } else {
+        phase = "recoil";
+        const u = (p - 0.56) / 0.44;
+        arm = 1.7 * (1 - u);
+        lunge = 10 * (1 - u);
+      }
+      bob -= 2.2;
+      leg *= 0.2;
     }
-    return { leg: leg, arm: arm, bob: bob, flap: Math.sin(t * (moving ? 12 : 6)) };
+    return {
+      leg: leg,
+      arm: arm,
+      bob: bob,
+      lunge: lunge,
+      phase: phase,
+      breath: 1 + Math.sin(t * 2.3) * 0.03,
+      flap: Math.sin(t * (moving ? 13 : 5.5)),
+      front: !!(state && state.front),
+      yaw: (state && state.yaw) || 0,
+    };
   }
 
   function weapon(ctx, kind, ang, C) {
@@ -218,44 +260,75 @@
 
   function human(ctx, spec, P, C) {
     const bulk = spec.bulk || 1;
+    const front = !!P.front;
+    const yaw = P.yaw || 0;
     const coat = spec.coat || C.cloth;
     const skin = spec.body === "bone" ? "#f8fafc" : (spec.skin || C.skin);
-    const pants = spec.body === "bone" ? "#e7e5e4" : "#1e293b";
-    limb(ctx, -8 * bulk, -10, -9 * bulk + P.leg * 8, 2, pants, 6);
-    limb(ctx, 8 * bulk, -10, 9 * bulk - P.leg * 8, 2, pants, 6);
-    const bw = 16 * bulk;
-    const bh = spec.body === "dress" ? 28 : 22;
+    const pants = spec.body === "bone" ? "#e7e5e4" : "#334155";
+    const bw = 15 * bulk;
+    const bh = spec.body === "dress" ? 26 : 20;
     const fill = spec.body === "armor" ? C.metal : spec.body === "bare" ? skin : spec.body === "bone" ? "#f5f5f4" : coat;
-    poly(ctx, [-bw, -12 - bh, bw, -12 - bh, bw * 0.85, -12, -bw * 0.85, -12], fill);
-    if (spec.body === "armor" || spec.body === "coat") {
-      ctx.fillStyle = C.cloth;
-      ctx.fillRect(-3, -12 - bh + 4, 6, bh - 8);
-    }
-    ctx.fillStyle = "rgba(255,255,255,.28)";
+    const step = P.leg * 8;
+    const hx = yaw * 6;
+    limb(ctx, -7 * bulk, -8, -8 * bulk + step, 3, pants, 6.2);
+    limb(ctx, 7 * bulk, -8, 8 * bulk - step, 3, pants, 6.2);
+    ellipse(ctx, -8 * bulk + step, 4.5, 4.6, 2.6, "#1e293b", 2);
+    ellipse(ctx, 8 * bulk - step, 4.5, 4.6, 2.6, "#1e293b", 2);
+    ctx.save();
+    ctx.translate(hx * 0.25, 0);
+    ctx.scale(1, P.breath || 1);
+    poly(ctx, [-bw, -10 - bh, bw, -10 - bh, bw * 0.78, -8, -bw * 0.78, -8], fill);
+    ctx.fillStyle = "rgba(255,255,255,.2)";
     ctx.beginPath();
-    ctx.ellipse(-bw * 0.35, -12 - bh * 0.65, 4, 6, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(-bw * 0.28, -10 - bh * 0.62, bw * 0.38, bh * 0.26, -0.5, 0, Math.PI * 2);
     ctx.fill();
-    if (spec.shield) {
-      poly(ctx, [-bw - 12, -28, -bw, -30, -bw, -12, -bw - 12, -14], C.cloth);
-      book(ctx, -bw - 10, -26, 8, "#fff");
+    ctx.fillStyle = "rgba(0,0,0,.16)";
+    ctx.fillRect(-bw * 0.9, -14, bw * 1.8, 3.2);
+    if (front) {
+      ctx.fillStyle = C.gold;
+      ctx.fillRect(-bw * 0.55, -15, bw * 1.1, 3);
+      ctx.fillStyle = C.deep;
+      ctx.beginPath();
+      ctx.arc(0, -10 - bh * 0.55, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      poly(ctx, [-bw * 0.72, -8 - bh, bw * 0.72, -8 - bh, bw * 0.4, -12, -bw * 0.4, -12], C.deep);
+    }
+    ctx.restore();
+    if (spec.shield && (front || yaw < 0.2)) {
+      poly(ctx, [-bw - 10, -30, -bw + 2, -32, -bw + 2, -12, -bw - 10, -14], C.cloth);
+      book(ctx, -bw - 8, -28, 7, "#fff");
+    }
+    const reach = P.lunge || 0;
+    limb(ctx, -bw * 0.85, -12 - bh * 0.55, -bw - 2 + yaw * 4, -4 + P.arm * 7, skin, 4.6);
+    limb(ctx, bw * 0.7, -18, bw * 0.9 + reach * 0.35, -6 - P.arm * 8, skin, 4.6);
+    ctx.save();
+    ctx.translate(bw * 0.85 + reach * 0.45 + hx, -20 - (front ? 0 : 4));
+    weapon(ctx, spec.weapon, P.arm + (P.phase === "strike" ? 0.9 : P.phase === "windup" ? -1.15 : 0.1), C);
+    ctx.restore();
+    const hy = -16 - bh;
+    ellipse(ctx, hx, hy, 12.5, 13, front ? skin : (spec.hair || skin), 2.4);
+    if (front) {
+      eye(ctx, hx - 4.5, hy - 1);
+      eye(ctx, hx + 4.5, hy - 1);
+      ctx.fillStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.ellipse(hx, hy + 3.2, 2, 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (spec.beard) poly(ctx, [hx - 7, hy + 2, hx, hy + 12, hx + 7, hy + 2], spec.hair || "#7c4a1e");
+      if (spec.hair && spec.hat !== "hair") {
+        ctx.beginPath();
+        ctx.arc(hx, hy - 2, 11, Math.PI, 0);
+        ctx.fillStyle = spec.hair;
+        ctx.fill();
+      }
+    } else {
+      ellipse(ctx, hx, hy - 1, 11, 10, spec.hair || C.deep, 2);
     }
     ctx.save();
-    ctx.translate(bw * 0.75, -24);
-    weapon(ctx, spec.weapon, P.arm, C);
-    ctx.restore();
-    ellipse(ctx, 0, -18 - bh, 14, 15, skin, 2.8);
-    eye(ctx, -5, -18 - bh, 0);
-    eye(ctx, 5, -18 - bh, 0);
-    if (spec.beard) {
-      poly(ctx, [-7, -12 - bh, 0, -4 - bh, 7, -12 - bh], spec.hair || "#7c4a1e");
-    }
-    if (spec.hair && spec.hat !== "hair") {
-      ctx.beginPath();
-      ctx.arc(0, -18 - bh, 11, Math.PI, 0);
-      ctx.fillStyle = spec.hair;
-      ctx.fill();
-    }
+    ctx.translate(hx, 0);
     hat(ctx, spec.hat, C, spec);
+    ctx.restore();
   }
 
   function goblin(ctx, P, C, tool) {
@@ -264,8 +337,12 @@
     ellipse(ctx, 0, -16, 12, 11, "#84cc16", 2.6);
     ellipse(ctx, -12, -20, 6, 3.2, "#65a30d", 2);
     ellipse(ctx, 12, -20, 6, 3.2, "#65a30d", 2);
-    eye(ctx, -4, -17);
-    eye(ctx, 4, -17);
+    if (P.front) {
+      eye(ctx, -4 + (P.yaw || 0), -17);
+      eye(ctx, 4 + (P.yaw || 0), -17);
+    } else {
+      ellipse(ctx, (P.yaw || 0), -20, 8, 6, "#3f6212", 2);
+    }
     ctx.save();
     ctx.translate(8, -12);
     weapon(ctx, tool, P.arm, C);
@@ -455,9 +532,12 @@
 
   function drawActor(ctx, visual, team, state) {
     const C = colors(team === "enemy" ? "enemy" : "player");
-    const P = pose(state || {});
+    const src = state || {};
+    if (src.front == null) src.front = team === "enemy";
+    const P = pose(src);
     ctx.save();
-    ctx.translate(0, P.bob);
+    if (src.flash > 0) ctx.filter = "brightness(" + (1.35 + src.flash * 3).toFixed(2) + ")";
+    ctx.translate((P.yaw || 0) * 4 + (P.lunge || 0) * 0.15, P.bob);
     if (visual === "hog") {
       mount(ctx, "boar", P, C);
       ctx.save();

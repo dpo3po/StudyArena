@@ -70,7 +70,7 @@
     }
     ctx.fillStyle = "rgba(196,148,84,.55)";
     [3.5, 14.5].forEach(function (lx) {
-      ctx.fillRect((lx - 0.55) * s, 0, 1.1 * s, h);
+      ctx.fillRect((lx - 0.85) * s, 0, 1.7 * s, h);
     });
     const river = ctx.createLinearGradient(0, A.R0 * s, 0, A.R1 * s);
     river.addColorStop(0, "#8d6a3e");
@@ -147,49 +147,77 @@
       return;
     }
     const king = t.towerKind === "king";
-    const w = (king ? 3.15 : 2.25) * s;
-    const h = (king ? 3.45 : 2.55) * s;
+    const foot = (t.radius || (king ? 2 : 1.5)) * 2;
+    const w = foot * s;
+    const h = foot * s * (king ? 1.08 : 1.12);
     const x = t.x * s;
     const y = t.y * s;
     const team = t.side === "player" ? "#3b82f6" : "#ef4444";
     ctx.save();
     ctx.translate(x, y);
-    ctx.fillStyle = "rgba(0,0,0,.3)";
+    ctx.fillStyle = "rgba(0,0,0,.28)";
     ctx.beginPath();
-    ctx.ellipse(0, s * 0.12, w * 0.46, w * 0.15, 0, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.06, s * 0.42, w * 0.62, w * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    const stone = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-    stone.addColorStop(0, "#6f685e");
-    stone.addColorStop(0.42, "#f3eee4");
-    stone.addColorStop(1, "#4e4942");
-    rr(ctx, -w / 2, -h, w, h, 7);
+    const top = -h * 0.62;
+    const depth = Math.min(w, h) * 0.4;
+    ctx.fillStyle = "#4a453e";
+    ctx.beginPath();
+    ctx.moveTo(w / 2, top + h);
+    ctx.lineTo(w / 2 + depth, top + h - depth);
+    ctx.lineTo(w / 2 + depth, top + depth * 0.35);
+    ctx.lineTo(w / 2, top);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#172033";
+    ctx.lineWidth = Math.max(2, s * 0.05);
+    ctx.stroke();
+    const stone = ctx.createLinearGradient(-w / 2, top, w / 2, top + h);
+    stone.addColorStop(0, "#f7f1e6");
+    stone.addColorStop(0.45, "#d9d0c3");
+    stone.addColorStop(1, "#6d675c");
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, top);
+    ctx.lineTo(w / 2, top);
+    ctx.lineTo(w / 2, top + h);
+    ctx.lineTo(-w / 2, top + h);
+    ctx.closePath();
     ctx.fillStyle = stone;
     ctx.fill();
-    ctx.lineWidth = Math.max(2, s * 0.055);
-    ctx.strokeStyle = "#172033";
     ctx.stroke();
+    ctx.fillStyle = "#fbf7f0";
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, top);
+    ctx.lineTo(w / 2, top);
+    ctx.lineTo(w / 2 + depth * 0.85, top - depth * 0.7);
+    ctx.lineTo(-w / 2 + depth * 0.15, top - depth * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    ctx.fillRect(-w / 2 + 3, top + 4, w * 0.28, h * 0.45);
     ctx.strokeStyle = "rgba(40,30,20,.22)";
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i++) {
       ctx.beginPath();
-      ctx.moveTo(-w / 2 + 3, -h + (h * i) / 4);
-      ctx.lineTo(w / 2 - 3, -h + (h * i) / 4);
+      ctx.moveTo(-w / 2 + 3, top + (h * i) / 4);
+      ctx.lineTo(w / 2 - 3, top + (h * i) / 4);
       ctx.stroke();
     }
     ctx.fillStyle = "#6b3e22";
-    rr(ctx, -w * 0.12, -h * 0.42, w * 0.24, h * 0.42, 3);
+    rr(ctx, -w * 0.12, top + h * 0.45, w * 0.24, h * 0.4, 3);
     ctx.fill();
     const n = king ? 5 : 4;
     for (let i = 0; i < n; i++) {
       const mx = -w / 2 + 3 + (i * (w - 6)) / n;
       ctx.fillStyle = "#efe8dc";
-      ctx.fillRect(mx, -h - s * 0.28, (w - 6) / n - 3, s * 0.32);
+      ctx.fillRect(mx, top - s * 0.16, (w - 6) / n - 3, s * 0.22);
       ctx.strokeStyle = "#172033";
-      ctx.strokeRect(mx, -h - s * 0.28, (w - 6) / n - 3, s * 0.32);
+      ctx.strokeRect(mx, top - s * 0.16, (w - 6) / n - 3, s * 0.22);
     }
     if (king) {
       ctx.save();
-      ctx.translate(0, -h + s * 0.2);
+      ctx.translate(0, top + s * 0.55);
       ctx.rotate(t.swing > 0 ? -0.2 : 0);
       rr(ctx, -s * 0.1, -s * 0.45, s * 0.72, s * 0.26, 4);
       ctx.fillStyle = t.active || t.activateT > 0 ? "#1f2937" : "#6b7280";
@@ -199,14 +227,17 @@
       ctx.restore();
     } else {
       ctx.save();
-      ctx.translate(0, -h + s * 0.05);
+      ctx.translate(0, top + h * 0.28);
       ctx.scale(s / 52, s / 52);
-      SA.drawActor(ctx, "archer", t.side, { gait: time, moving: false, swing: t.swing || 0 });
+      SA.drawActor(ctx, "archer", t.side, {
+        gait: time, moving: false, swing: t.swing || 0,
+        front: t.side !== "player", yaw: 0,
+      });
       ctx.restore();
     }
     const wave = Math.sin(time * 3 + (t.side === "player" ? 1 : 2)) * 0.25;
     ctx.save();
-    ctx.translate(0, -h - s * 0.55);
+    ctx.translate(0, top - s * 0.2);
     ctx.rotate(wave);
     ctx.fillStyle = team;
     ctx.fillRect(-1.5, 0, 3, s * 0.5);
@@ -219,45 +250,56 @@
     ctx.stroke();
     ctx.restore();
     const ratio = Math.max(0, t.hp / t.maxHp);
-    const bw = w * 0.92;
+    const bw = w * 0.55;
+    const by = top - s * 0.42;
     ctx.fillStyle = "#0f172a";
-    rr(ctx, -bw / 2, -h - s * 1.05, bw, s * 0.16, 3);
+    rr(ctx, -bw / 2, by, bw, s * 0.14, 3);
     ctx.fill();
     ctx.fillStyle = ratio > 0.55 ? "#4ade80" : ratio > 0.28 ? "#fbbf24" : "#f87171";
-    rr(ctx, -bw / 2, -h - s * 1.05, Math.max(0, bw * ratio), s * 0.16, 3);
+    rr(ctx, -bw / 2, by, Math.max(0, bw * ratio), s * 0.14, 3);
     ctx.fill();
     ctx.restore();
   };
 
   Renderer.prototype.actor = function (ctx, u, s) {
-    const h = u.scale * s * 2.05;
+    const diameter = Math.max(0.5, (u.radius || 0.5) * 2);
+    const k = (diameter * s) / 40;
     const pop = u.deploy > 0 && u.deployMax ? Math.max(0.15, 1 - u.deploy / u.deployMax) : 1;
     const ease = pop < 1 ? 1 - Math.pow(1 - pop, 3) : 1;
     const px = u.x * s;
     const ground = u.y * s;
-    const lift = (u.flying ? Math.sin((u.anim || 0) * 6) * s * 0.18 + s * 0.35 : (u.buried || 0) * h * 0.25) + (u.rooted ? s * 0.55 : 0);
+    const lift = (u.flying ? Math.sin((u.anim || 0) * 6) * s * 0.12 + s * 0.7 : (u.buried || 0) * diameter * s * 0.2) + (u.rooted ? s * 0.35 : 0);
+    const ax = u.aimX || 0;
+    const ay = u.aimY == null ? (u.side === "player" ? -1 : 1) : u.aimY;
+    const am = Math.hypot(ax, ay) || 1;
+    const yaw = Math.max(-1, Math.min(1, (ax / am) * 1.45));
+    const front = ay / am > -0.2;
+    const jx = u.jiggle > 0 ? Math.sin((u.jiggle || 0) * 60) * s * 0.2 : 0;
+    const drop = (1 - ease) * diameter * s * 1.15;
     ctx.save();
-    ctx.fillStyle = u.side === "player" ? "rgba(59,130,246,.45)" : "rgba(239,68,68,.45)";
+    ctx.fillStyle = "rgba(0,0,0,.3)";
     ctx.beginPath();
-    ctx.ellipse(px, ground + s * 0.08, h * 0.28 * ease, h * 0.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + s * 0.08, ground + s * 0.16, diameter * s * 0.7 * ease, diameter * s * 0.24 * ease, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(8,16,8,.28)";
+    ctx.fillStyle = u.side === "player" ? "rgba(59,130,246,.28)" : "rgba(239,68,68,.28)";
     ctx.beginPath();
-    ctx.ellipse(px, ground + s * 0.1, h * 0.18 * ease, h * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, ground + s * 0.08, diameter * s * 0.42 * ease, diameter * s * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.translate(px, ground - lift);
-    ctx.scale((h / 86) * ease, (h / 86) * ease);
-    if (u.vx) ctx.rotate(Math.max(-0.18, Math.min(0.18, u.vx * 0.12)));
+    ctx.translate(px + jx, ground - lift - drop);
+    ctx.scale(k * ease, k * (0.82 + 0.18 * ease));
     SA.drawActor(ctx, u.visual, u.side, {
       gait: u.anim || 0,
       moving: u.moving && u.deploy <= 0,
       swing: u.swing || 0,
+      flash: u.flash || 0,
+      front: front,
+      yaw: yaw,
     });
     ctx.restore();
     if (!u.dead && (u.hp < u.maxHp || u.hpShow > 0)) {
       const ratio = Math.max(0, u.hp / u.maxHp);
-      const bw = Math.max(18, h * 0.5);
-      const by = ground - lift - h * 0.92 * ease;
+      const bw = Math.max(14, diameter * s * 0.9);
+      const by = ground - lift - diameter * s * 1.35 * ease;
       ctx.fillStyle = "rgba(15,23,42,.8)";
       ctx.fillRect(px - bw / 2, by, bw, 4);
       ctx.fillStyle = ratio > 0.5 ? "#4ade80" : ratio > 0.25 ? "#fbbf24" : "#fb7185";
@@ -336,6 +378,15 @@
       ctx.beginPath();
       ctx.arc(x, y, (fx.radius || 2) * s * (0.4 + k), 0, Math.PI * 2);
       ctx.fill();
+    } else if (fx.kind === "dust") {
+      ctx.fillStyle = "rgba(214,196,160,.8)";
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const spread = (0.2 + k) * (fx.radius || 0.5) * s;
+        ctx.beginPath();
+        ctx.ellipse(x + Math.cos(a) * spread, y + Math.sin(a) * spread * 0.4, s * 0.16 * (1 - k), s * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (fx.kind === "poof") {
       ctx.fillStyle = "#f8fafc";
       for (let i = 0; i < 6; i++) {

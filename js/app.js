@@ -22,31 +22,52 @@
   let penDown = false;
 
   function load() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORE) || "{}");
-      return {
-        wins: raw.wins || 0,
-        losses: raw.losses || 0,
-        draws: raw.draws || 0,
-        crowns: raw.crowns || 0,
-        correct: raw.correct || 0,
-        wrong: raw.wrong || 0,
-        streak: raw.streak || 0,
-        best: raw.best || 0,
-        deck: validDeck(raw.deck) ? raw.deck : SA.DEFAULT_DECK.slice(),
-        difficulty: raw.difficulty || "medium",
-        sound: raw.sound !== false,
-        volume: typeof raw.volume === "number" ? raw.volume : 70,
-      };
-    } catch (e) {
-      return { wins: 0, losses: 0, draws: 0, crowns: 0, correct: 0, wrong: 0, streak: 0, best: 0, deck: SA.DEFAULT_DECK.slice(), difficulty: "medium", sound: true, volume: 70 };
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { raw = {}; }
+    const pack = normalizeDecks(raw);
+    return {
+      wins: raw.wins || 0,
+      losses: raw.losses || 0,
+      draws: raw.draws || 0,
+      crowns: raw.crowns || 0,
+      correct: raw.correct || 0,
+      wrong: raw.wrong || 0,
+      streak: raw.streak || 0,
+      best: raw.best || 0,
+      difficulty: raw.difficulty || "medium",
+      sound: raw.sound !== false,
+      volume: typeof raw.volume === "number" ? raw.volume : 70,
+      decks: pack.decks,
+      deckNames: pack.names,
+      activeDeck: pack.active,
+      deck: pack.decks[pack.active].slice(),
+    };
+  }
+  function normalizeDecks(raw) {
+    const decks = [];
+    const names = [];
+    const saved = raw && Array.isArray(raw.decks) ? raw.decks : [];
+    const savedNames = raw && Array.isArray(raw.deckNames) ? raw.deckNames : [];
+    for (let i = 0; i < 10; i++) {
+      let cards = cardList(saved[i]) ? saved[i].slice() : null;
+      if (!cards && i === 0 && raw && validDeck(raw.deck)) cards = raw.deck.slice();
+      if (!cards) cards = SA.DEFAULT_DECK.slice();
+      decks.push(cards);
+      const name = savedNames[i];
+      names.push(typeof name === "string" && name.trim() ? name.trim().slice(0, 18) : "Deck " + (i + 1));
     }
+    let active = raw && Number.isFinite(Number(raw.activeDeck)) ? Number(raw.activeDeck) : 0;
+    if (active < 0 || active > 9) active = 0;
+    return { decks: decks, names: names, active: active };
   }
   function save() {
     localStorage.setItem(STORE, JSON.stringify(state));
   }
+  function cardList(list) {
+    return Array.isArray(list) && list.length > 0 && list.length <= 8 && list.every(function (id) { return SA.CARD[id]; });
+  }
   function validDeck(list) {
-    return Array.isArray(list) && list.length === 8 && list.every(function (id) { return SA.CARD[id]; });
+    return cardList(list) && list.length === 8;
   }
 
   function show(id) {
@@ -68,6 +89,7 @@
     $("sound-btn").textContent = state.sound ? "Sound on" : "Muted";
     $("vol").value = String(state.volume == null ? 70 : state.volume);
     $("deck-avg").textContent = avg(state.deck).toFixed(1);
+    $("deck-label").textContent = state.deckNames[state.activeDeck] || "Deck 1";
   }
   function avg(ids) {
     let s = 0;
@@ -81,6 +103,38 @@
     em.textContent = card.topic;
     em.style.color = SA.TOPIC_COLOR[card.topic] || "#fff";
     return em;
+  }
+
+  function commitDeck() {
+    state.decks[state.activeDeck] = state.deck.slice();
+    save();
+  }
+
+  function selectSlot(index) {
+    if (index === state.activeDeck) return;
+    state.decks[state.activeDeck] = state.deck.slice();
+    state.activeDeck = index;
+    state.deck = state.decks[index].slice();
+    save();
+    renderDeck();
+    paintMenu();
+  }
+
+  function renderSlotBar() {
+    const box = $("deck-slots");
+    box.innerHTML = "";
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "deck-tab" + (i === state.activeDeck ? " on" : "");
+      b.textContent = String(i + 1);
+      b.title = state.deckNames[i];
+      b.setAttribute("aria-label", state.deckNames[i]);
+      b.addEventListener("click", function () { selectSlot(i); });
+      box.appendChild(b);
+    }
+    const name = $("deck-name");
+    if (document.activeElement !== name) name.value = state.deckNames[state.activeDeck];
   }
 
   function renderDeck() {
@@ -153,6 +207,8 @@
       grid.appendChild(b);
     });
     renderPresets();
+    renderSlotBar();
+    commitDeck();
   }
 
   function renderPresets() {
@@ -174,6 +230,7 @@
       b.appendChild(span);
       b.addEventListener("click", function () {
         state.deck = preset.cards.slice();
+        state.decks[state.activeDeck] = state.deck.slice();
         save();
         renderDeck();
       });
@@ -220,9 +277,9 @@
   }
 
   function start(mode) {
-    if (state.deck.length !== 8) {
-      state.deck = SA.DEFAULT_DECK.slice();
-    }
+    state.deck = (state.decks[state.activeDeck] || SA.DEFAULT_DECK).slice();
+    if (!validDeck(state.deck)) state.deck = SA.DEFAULT_DECK.slice();
+    state.decks[state.activeDeck] = state.deck.slice();
     match = new SA.Match({ mode: mode, difficulty: state.difficulty, deck: state.deck });
     pending = null;
     question = null;
@@ -324,6 +381,14 @@
   function buildHand() {
     const hand = $("hand");
     hand.innerHTML = "";
+    const next = document.createElement("div");
+    next.className = "next-card";
+    const nid = match.nextCard("player");
+    if (nid) next.appendChild(thumb(nid));
+    const lab = document.createElement("small");
+    lab.textContent = "Next";
+    next.appendChild(lab);
+    hand.appendChild(next);
     for (let i = 0; i < 4; i++) {
       const id = match.hands.player[i];
       const card = SA.CARD[id];
@@ -342,16 +407,6 @@
       bindCard(el, i);
       hand.appendChild(el);
     }
-    const next = document.createElement("div");
-    next.className = "next-card";
-    const nid = match.nextCard("player");
-    if (nid) {
-      next.appendChild(thumb(nid));
-      const lab = document.createElement("small");
-      lab.textContent = "Next";
-      next.appendChild(lab);
-    }
-    hand.appendChild(next);
   }
 
   function bindCard(el, index) {
@@ -811,7 +866,12 @@
     });
   });
   $("open-deck").addEventListener("click", function () { show("deck"); renderDeck(); });
-  $("deck-back").addEventListener("click", function () { save(); paintMenu(); show("menu"); });
+  $("deck-back").addEventListener("click", function () { commitDeck(); paintMenu(); show("menu"); });
+  $("deck-name").addEventListener("input", function () {
+    state.deckNames[state.activeDeck] = $("deck-name").value.slice(0, 18);
+    save();
+    paintMenu();
+  });
   document.querySelectorAll("[data-kind]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       document.querySelectorAll("[data-kind]").forEach(function (b) { b.classList.remove("on"); });
@@ -890,6 +950,13 @@
     for (let i = 0; i < (frames[id] || 20); i++) match.update(1 / 60);
     match.paused = true;
     buildHand();
+  } else if (scene === "start") {
+    start("practice");
+    match.phase = "battle";
+    match.countT = 0;
+    match.aiCd = 9999;
+    buildHand();
+    fit();
   } else if (scene === "deck") {
     if (params.get("topic")) deckTopic = params.get("topic");
     if (params.get("sort") === "topic") {
@@ -912,6 +979,10 @@
       match.deploy("player", "musketeer", 4.2, 26, 0);
       match.spawnUnit("enemy", "knight", 4.2, 16, false).deploy = 0;
       match.spawnUnit("enemy", "archer", 6, 15.2, false).deploy = 0;
+      match.spawnUnit("enemy", "giant", 13.2, 12, false).deploy = 0;
+      const hold = Number(params.get("frames") || 0);
+      for (let n = 0; n < hold; n++) match.update(1 / 60);
+      if (hold) match.paused = true;
       buildHand();
     } else {
       match.hands.player[0] = "knight";
