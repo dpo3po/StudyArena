@@ -1,3 +1,47 @@
-# New repo
+# StudyArena
 
-This repo was created by a Cursor cloud agent.
+A portrait tower-battle for Accuplacer Arithmetic and Reading. Drag cards, answer a question in Battle, and fight across a river with bridges, towers, and a Focus bar. Practice skips the questions.
+
+Names, pictures, and sounds are original. Card roles and timings follow public tournament-standard combat numbers (level 11): hit points, damage, hit speed, range, move speed, and spell radii.
+
+## Run it
+
+No build step. Any static host works.
+
+Open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 41731
+```
+
+Then visit `http://127.0.0.1:41731`.
+
+A service worker and install prompt only register on `http` or `https`. Opening the file directly still plays the match; Add to Home Screen needs a hosted URL.
+
+Fonts are [Lilita One](fonts/OFL-lilita.txt) and [Source Sans 3](fonts/OFL-source-sans.txt), both under the SIL Open Font License. If a font fails to load, the UI falls back to Impact and Segoe UI.
+
+## Host it
+
+**GitHub Pages.** Push the folder to a repository, then Settings → Pages → Deploy from the branch that contains `index.html`. The site URL is the start URL.
+
+**Netlify.** Drag the folder onto [app.netlify.com/drop](https://app.netlify.com/drop), or connect the repo with the publish directory set to the project root. No build command.
+
+**Vercel.** Import the repo as a static project. Framework preset: Other. Output: the repository root. No build command.
+
+The manifest asks for portrait, standalone (fullscreen where the browser allows it), and the name StudyArena.
+
+## Add to Home Screen on Android
+
+1. Host the site over HTTPS (Pages, Netlify, or Vercel all do this).
+2. Open it in Chrome or Samsung Internet.
+3. Chrome: menu → **Install app** or **Add to Home screen**. Samsung Internet: menu → **Add page to** → **Home screen**.
+4. Open StudyArena from the icon. It launches without the browser bar, in portrait.
+
+The first visit caches the page, scripts, styles, fonts, and icons, so later launches work offline. The scratchpad accepts finger, mouse, and S Pen (pointer events, including pressure).
+
+## How a match works
+
+- Eight-card deck, four in hand, one shown as next. Playing a card cycles it to the back.
+- Focus starts at 5 and refills over 2.8 seconds, up to 10. The last minute of the 3:00 is double Focus. A tie goes to a 2:00 sudden-death overtime (double, then triple in the final minute).
+- Battle pauses the clock when you drop a card and asks an Arithmetic or Reading item. A correct answer deploys. A wrong answer shows a hint and the explanation, and you pick again.
+- Practice deploys immediately. Easy, Medium, and Hard change how quickly and how well the rival plays.

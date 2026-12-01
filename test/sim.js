@@ -1,0 +1,146 @@
+const fs = require("fs");
+const vm = require("vm");
+const sandbox = {};
+vm.createContext(sandbox);
+for (const f of ["js/cards.js", "js/stats.js", "js/questions.js", "js/engine.js"]) {
+  vm.runInContext(fs.readFileSync(f, "utf8"), sandbox, { filename: f });
+}
+const SA = sandbox.StudyArena;
+const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
+
+assert(SA.CARDS.length === 63, "card count " + SA.CARDS.length);
+const ids = {};
+SA.CARDS.forEach((c) => {
+  assert(!ids[c.id], "dup " + c.id);
+  ids[c.id] = 1;
+  assert(c.name && !/pekka|musketeer|hog rider|clash/i.test(c.name), "name " + c.name);
+  if (c.summons) c.summons.forEach((s) => assert(SA.UNITS[s.unit], "unit " + s.unit));
+  if (c.kind !== "spell") assert(c.summons && c.summons.length, "summons " + c.id);
+});
+["arithmetic", "reading"].forEach((sub) => {
+  SA.QUESTIONS[sub].forEach((q) => {
+    assert(q.choices.length === 4, q.id);
+    assert(q.answer >= 0 && q.answer < 4, q.id + " answer");
+    assert(q.hint && q.explain, q.id + " text");
+  });
+});
+assert(SA.QUESTIONS.arithmetic.length >= 24, "arith");
+assert(SA.QUESTIONS.reading.length >= 10, "read");
+
+const m = new SA.Match({ mode: "practice", difficulty: "medium", deck: SA.DEFAULT_DECK });
+assert(m.hands.player.length === 4, "hand");
+assert(m.queues.player.length === 4, "queue");
+m.phase = "battle";
+m.countT = 0;
+const before = m.queues.player.slice();
+m.hands.player[0] = "musketeer";
+const hand0 = "musketeer";
+m.focus.player = 10;
+const card = SA.CARD[hand0];
+const res = m.deploy("player", hand0, 9, 22, 0);
+assert(res.ok, "deploy " + JSON.stringify(res));
+assert(m.focus.player === 10 - card.cost, "spent");
+assert(m.queues.player[m.queues.player.length - 1] === hand0, "cycled to back");
+assert(m.hands.player[0] === before[0], "next entered hand");
+const troop = m.units.find((u) => u.side === "player" && !u.building);
+assert(troop && troop.deploy > 0.5, "deploy time");
+const y0 = troop.y;
+for (let i = 0; i < 30; i++) m.update(1 / 60);
+assert(Math.abs(troop.y - y0) < 0.05, "holds still while deploying");
+for (let i = 0; i < 180; i++) m.update(1 / 60);
+assert(troop.y < y0 - 0.4, "moved up the arena " + troop.y);
+
+m.focus.player = 10;
+const bad = m.deploy("player", "knight", 9, 6, m.hands.player.indexOf("knight"));
+assert(!bad.ok, "no enemy-side knight");
+const minerIdx = m.hands.player.indexOf("miner");
+if (minerIdx < 0) {
+  m.hands.player[0] = "miner";
+}
+m.focus.player = 10;
+const dug = m.deploy("player", "miner", 9, 6, m.hands.player.indexOf("miner"));
+assert(dug.ok, "miner anywhere");
+
+const bridge = new SA.Match({ mode: "practice" });
+bridge.phase = "battle";
+const u = bridge.spawnUnit("player", "knight", 9, 24, false);
+u.deploy = 0;
+const tx = bridge.goalTower(u);
+assert(tx, "goal");
+for (let i = 0; i < 150; i++) bridge.update(1 / 60);
+assert(Math.abs(u.x - 9) > 1.4, "routes toward a bridge, x=" + u.x.toFixed(2));
+assert(!SA.inRiver(u.x, u.y), "not stuck in river");
+
+const fight = new SA.Match({ mode: "practice" });
+fight.phase = "battle";
+fight.focus.player = 0;
+fight.focus.enemy = 0;
+const a = fight.spawnUnit("player", "knight", 9, 20, false);
+const b = fight.spawnUnit("enemy", "knight", 9, 18.2, false);
+a.deploy = 0; b.deploy = 0;
+const hp0 = b.hp;
+for (let i = 0; i < 60 * 8; i++) fight.update(1 / 60);
+assert(b.hp < hp0 || b.dead, "knights trade damage");
+
+const zap = new SA.Match({ mode: "practice" });
+zap.phase = "battle";
+const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);
+victim.deploy = 0;
+const hp1 = victim.hp;
+zap.hands.enemy[0] = "zap";
+zap.focus.player = 10;
+zap.hands.player[0] = "zap";
+const z = zap.deploy("player", "zap", 9, 20, 0);
+assert(z.ok, "zap");
+zap.update(1 / 60);
+assert(victim.hp < hp1, "zap damage");
+assert(victim.freeze > 0, "zap stun");
+
+const king = new SA.Match({ mode: "practice" });
+king.phase = "battle";
+const kt = king.towerOf("enemy", "king");
+const beforeK = kt.hp;
+king.focus.player = 10;
+king.hands.player[0] = "rocket";
+king.deploy("player", "rocket", kt.x, kt.y, 0);
+for (let i = 0; i < 240; i++) king.update(1 / 60);
+const dealt = beforeK - kt.hp;
+assert(dealt > 200 && dealt < 500, "crown tower rocket " + dealt);
+assert(kt.activateT > 0 || kt.active, "king wakes when hit");
+
+const pause = new SA.Match({ mode: "battle" });
+pause.phase = "battle";
+const px = pause.focus.player;
+const pt = pause.timeLeft;
+pause.paused = true;
+pause.update(1);
+assert(pause.focus.player === px && pause.timeLeft === pt, "pause freezes");
+
+const ot = new SA.Match({ mode: "practice" });
+ot.phase = "battle";
+ot.timeLeft = 0.05;
+ot.crowns.player = 0;
+ot.crowns.enemy = 0;
+ot.update(0.1);
+assert(ot.phase === "overtime", "overtime " + ot.phase);
+assert(ot.timeLeft > 100, "ot clock");
+
+let stable = true;
+const long = new SA.Match({ mode: "practice", difficulty: "medium" });
+long.phase = "battle";
+try {
+  for (let i = 0; i < 60 * 40; i++) long.update(1 / 60);
+} catch (e) {
+  stable = false;
+  console.error(e);
+}
+assert(stable, "40s sim");
+assert(long.units.length < 100, "cap " + long.units.length);
+console.log("ok", {
+  cards: SA.CARDS.length,
+  questions: SA.QUESTIONS.arithmetic.length + SA.QUESTIONS.reading.length,
+  simUnits: long.units.length,
+  crowns: long.crowns,
+  phase: long.phase,
+  time: long.timeLeft.toFixed(1),
+});

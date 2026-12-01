@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10284a">
+  <meta name="description" content="StudyArena — Accuplacer Arithmetic and Reading, played as a tower battle.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StudyArena">
+  <title>StudyArena</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="shell">
+    <section id="menu">
+      <header class="brand">
+        <p class="eyebrow">Tower study</p>
+        <h1>StudyArena</h1>
+        <p class="sub">Accuplacer Arithmetic &amp; Reading</p>
+      </header>
+      <div class="stats">
+        <div><b id="stat-wins">0</b><span>Wins</span></div>
+        <div><b id="stat-losses">0</b><span>Losses</span></div>
+        <div><b id="stat-crowns">0</b><span>Crowns</span></div>
+        <div><b id="stat-acc">—</b><span>Accuracy</span></div>
+        <div><b id="stat-streak">0</b><span>Best streak</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="gold" data-mode="battle">Battle</button>
+        <button type="button" class="blue" data-mode="practice">Practice</button>
+      </div>
+      <div class="diff" role="group" aria-label="Difficulty">
+        <button type="button" data-diff="easy">Easy</button>
+        <button type="button" data-diff="medium" class="on">Medium</button>
+        <button type="button" data-diff="hard">Hard</button>
+      </div>
+      <button type="button" id="open-deck" class="ghost">Deck · <span id="deck-avg">3.4</span> focus</button>
+      <p class="how">Drag a card onto your side of the river. In Battle, a correct answer deploys it. A miss shows a hint and the explanation, then you try again. The match waits.</p>
+      <div class="row">
+        <button type="button" id="sound-btn" class="tiny">Sound on</button>
+        <button type="button" id="install-btn" class="tiny" hidden>Install</button>
+      </div>
+    </section>
+
+    <section id="deck" hidden>
+      <header class="bar">
+        <button type="button" id="deck-back">Back</button>
+        <strong>Deck <span id="deck-count">0/8</span></strong>
+        <span id="deck-elixir">0</span>
+      </header>
+      <div id="slots" class="slots"></div>
+      <p id="card-blurb" class="blurb">Tap a card to add it. Tap a filled slot to remove it. Eight cards, then save by going back.</p>
+      <div class="filters">
+        <button type="button" data-kind="all" class="on">All</button>
+        <button type="button" data-kind="troop">Troops</button>
+        <button type="button" data-kind="spell">Spells</button>
+        <button type="button" data-kind="building">Buildings</button>
+      </div>
+      <div id="card-grid" class="grid"></div>
+    </section>
+
+    <section id="match" hidden>
+      <header class="hud">
+        <div id="you-crowns" class="crowns" aria-label="Your crowns"></div>
+        <div id="clock">3:00</div>
+        <div id="foe-crowns" class="crowns" aria-label="Rival crowns"></div>
+      </header>
+      <div id="stage"><canvas id="arena"></canvas></div>
+      <div id="countdown" class="overlay-banner" hidden>3</div>
+      <div id="banner" class="banner" hidden></div>
+      <div class="focus">
+        <span id="focus-num">5</span>
+        <div class="track"><div id="focus-fill"></div><div class="ticks"></div></div>
+        <span class="focus-name">Focus</span>
+      </div>
+      <div id="hand" class="hand"></div>
+      <div id="result" class="sheet" hidden>
+        <h2 id="result-title">Victory</h2>
+        <p id="result-sub"></p>
+        <button type="button" id="result-again" class="gold">Rematch</button>
+        <button type="button" id="result-menu" class="ghost">Menu</button>
+      </div>
+      <div id="question" class="sheet q" hidden>
+        <div class="q-top">
+          <span id="q-subject">Arithmetic</span>
+          <button type="button" id="q-cancel">Cancel</button>
+        </div>
+        <div class="q-scroll">
+          <p id="q-passage" class="passage"></p>
+          <p id="q-prompt"></p>
+          <div id="q-feedback" hidden>
+            <p id="q-hint"></p>
+            <p id="q-explain"></p>
+          </div>
+        </div>
+        <div id="q-choices" class="choices"></div>
+        <div class="pad-head">
+          <span>Scratchpad</span>
+          <button type="button" id="pad-clear">Clear</button>
+        </div>
+        <canvas id="pad" aria-label="Scratchpad for stylus or finger"></canvas>
+      </div>
+    </section>
+  </div>
+  <script src="js/cards.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

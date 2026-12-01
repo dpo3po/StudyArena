@@ -1,0 +1,161 @@
+/* StudyArena roster. Numbers follow public tournament-standard timings (level 11):
+   hit speed, range, move speed, deploy, and role. Names and art are original. */
+(function (root) {
+  "use strict";
+  const SA = (root.StudyArena = root.StudyArena || {});
+
+  const SLOW = 0.9;
+  const MED = 1.2;
+  const FAST = 1.8;
+  const VFAST = 2.4;
+  const VSLOW = 0.6;
+
+  const U = {
+    knight: { visual: "knight", hp: 1766, dmg: 202, hit: 1.1, spd: MED, range: 1.2, sight: 5.5, radius: 0.48, mass: 6, targets: "ground", scale: 1.45 },
+    archer: { visual: "archer", hp: 348, dmg: 112, hit: 1.1, spd: MED, range: 5.5, sight: 5.5, radius: 0.36, mass: 3, targets: "both", projectile: "arrow", scale: 1.28 },
+    goblin: { visual: "goblin", hp: 196, dmg: 126, hit: 1.1, spd: VFAST, range: 1.1, sight: 5.5, radius: 0.32, mass: 2, targets: "ground", scale: 1.12 },
+    "spear-goblin": { visual: "spear-goblin", hp: 133, dmg: 70, hit: 1.1, spd: VFAST, range: 5.0, sight: 5.5, radius: 0.32, mass: 2, targets: "both", projectile: "spear", scale: 1.12 },
+    skeleton: { visual: "skeleton", hp: 81, dmg: 81, hit: 1.0, spd: VFAST, range: 0.95, sight: 5.5, radius: 0.28, mass: 1, targets: "ground", scale: 1.02 },
+    musketeer: { visual: "musketeer", hp: 726, dmg: 217, hit: 1.1, spd: MED, range: 6.0, sight: 6.0, radius: 0.38, mass: 5, targets: "both", projectile: "bullet", scale: 1.4 },
+    "mini-pekka": { visual: "mini-pekka", hp: 1344, dmg: 718, hit: 1.6, spd: FAST, range: 1.2, sight: 5.5, radius: 0.46, mass: 8, targets: "ground", scale: 1.42 },
+    valkyrie: { visual: "valkyrie", hp: 2097, dmg: 268, hit: 1.5, spd: MED, range: 1.25, sight: 5.5, radius: 0.5, mass: 6, targets: "ground", splash: 1.9, splashSelf: true, scale: 1.48 },
+    hog: { visual: "hog", hp: 1696, dmg: 318, hit: 1.6, spd: VFAST, range: 1.2, sight: 6.5, radius: 0.55, mass: 6, targets: "buildings", scale: 1.62 },
+    barbarian: { visual: "barbarian", hp: 636, dmg: 189, hit: 1.4, spd: MED, range: 1.2, sight: 5.5, radius: 0.42, mass: 4, targets: "ground", scale: 1.4 },
+    minion: { visual: "minion", hp: 218, dmg: 99, hit: 1.0, spd: FAST, range: 1.2, sight: 5.5, radius: 0.32, mass: 2, targets: "both", flying: true, scale: 1.16 },
+    balloon: { visual: "balloon", hp: 1596, dmg: 706, hit: 3.0, spd: MED, range: 1.3, sight: 7, radius: 0.6, mass: 6, targets: "buildings", flying: true, scale: 1.9, onDeath: { bomb: { dmg: 272, radius: 2.1 } } },
+    witch: { visual: "witch", hp: 838, dmg: 115, hit: 1.1, spd: MED, range: 5.5, sight: 5.5, radius: 0.4, mass: 4, targets: "both", projectile: "orb", splash: 1.2, scale: 1.42, spawnEvery: 5.5, spawnId: "skeleton", spawnN: 1 },
+    bomber: { visual: "bomber", hp: 348, dmg: 223, hit: 1.9, spd: MED, range: 4.5, sight: 5.5, radius: 0.36, mass: 3, targets: "ground", projectile: "bomb", splash: 1.7, scale: 1.3 },
+    "baby-dragon": { visual: "baby-dragon", hp: 1152, dmg: 159, hit: 1.5, spd: FAST, range: 3.5, sight: 5.5, radius: 0.5, mass: 4, targets: "both", flying: true, projectile: "fire", splash: 1.45, scale: 1.62 },
+    prince: { visual: "prince", hp: 1748, dmg: 348, hit: 1.4, spd: MED, range: 1.6, sight: 5.5, radius: 0.58, mass: 7, targets: "ground", charge: true, scale: 1.75 },
+    wizard: { visual: "wizard", hp: 726, dmg: 281, hit: 1.4, spd: MED, range: 5.5, sight: 5.5, radius: 0.4, mass: 5, targets: "both", projectile: "fire", splash: 1.65, scale: 1.42 },
+    giant: { visual: "giant", hp: 4090, dmg: 254, hit: 1.5, spd: SLOW, range: 1.35, sight: 6.5, radius: 0.75, mass: 12, targets: "buildings", scale: 2.2 },
+    "giant-skeleton": { visual: "giant-skeleton", hp: 2660, dmg: 178, hit: 1.5, spd: MED, range: 1.3, sight: 5.5, radius: 0.72, mass: 10, targets: "ground", scale: 2.1, onDeath: { bomb: { dmg: 720, radius: 2.8, fuse: 1.0 } } },
+    pekka: { visual: "pekka", hp: 3458, dmg: 816, hit: 1.8, spd: SLOW, range: 1.3, sight: 5.5, radius: 0.7, mass: 14, targets: "ground", scale: 2.05 },
+    golem: { visual: "golem", hp: 5120, dmg: 312, hit: 2.5, spd: VSLOW, range: 1.35, sight: 6.5, radius: 0.85, mass: 18, targets: "buildings", scale: 2.3, onDeath: { bomb: { dmg: 196, radius: 1.8 }, spawn: [{ unit: "golemite", n: 2 }] } },
+    golemite: { visual: "golemite", hp: 1040, dmg: 86, hit: 1.5, spd: SLOW, range: 1.2, sight: 6, radius: 0.5, mass: 8, targets: "buildings", scale: 1.4, onDeath: { bomb: { dmg: 110, radius: 1.4 } } },
+    "ice-wizard": { visual: "ice-wizard", hp: 726, dmg: 89, hit: 1.7, spd: MED, range: 5.5, sight: 5.5, radius: 0.4, mass: 5, targets: "both", projectile: "ice", splash: 1.5, slow: 2.5, scale: 1.42 },
+    "royal-giant": { visual: "royal-giant", hp: 2544, dmg: 203, hit: 1.7, spd: SLOW, range: 6.5, sight: 7, radius: 0.68, mass: 10, targets: "buildings", projectile: "cannon", scale: 2.1 },
+    guard: { visual: "guard", hp: 81, shield: 208, dmg: 111, hit: 1.1, spd: FAST, range: 1.15, sight: 5.5, radius: 0.34, mass: 3, targets: "ground", scale: 1.2 },
+    princess: { visual: "princess", hp: 261, dmg: 169, hit: 3.0, spd: MED, range: 9.0, sight: 9, radius: 0.34, mass: 2, targets: "both", projectile: "arrow", splash: 1.8, scale: 1.32 },
+    "dark-prince": { visual: "dark-prince", hp: 1100, shield: 260, dmg: 218, hit: 1.3, spd: MED, range: 1.5, sight: 5.5, radius: 0.58, mass: 7, targets: "ground", charge: true, splash: 1.5, scale: 1.72 },
+    "lava-hound": { visual: "lava-hound", hp: 3440, dmg: 34, hit: 1.3, spd: SLOW, range: 1.5, sight: 7, radius: 0.78, mass: 12, targets: "buildings", flying: true, scale: 2.2, onDeath: { spawn: [{ unit: "lava-pup", n: 6 }] } },
+    "lava-pup": { visual: "lava-pup", hp: 196, dmg: 58, hit: 1.0, spd: FAST, range: 1.2, sight: 5.5, radius: 0.3, mass: 1, targets: "both", flying: true, scale: 1.05 },
+    "ice-spirit": { visual: "ice-spirit", hp: 230, dmg: 95, hit: 0.5, spd: VFAST, range: 1.1, sight: 5.5, radius: 0.3, mass: 1, targets: "ground", scale: 1.05, kamikaze: { dmg: 95, radius: 1.6, freeze: 1.2 } },
+    miner: { visual: "miner", hp: 1210, dmg: 193, hit: 1.2, spd: FAST, range: 1.2, sight: 5.5, radius: 0.42, mass: 5, targets: "ground", scale: 1.36 },
+    sparky: { visual: "sparky", hp: 1452, dmg: 1302, hit: 4.0, spd: SLOW, range: 5.0, sight: 5.5, radius: 0.58, mass: 8, targets: "ground", projectile: "spark", splash: 1.6, scale: 1.72, resetOnStun: true },
+    bowler: { visual: "bowler", hp: 1872, dmg: 266, hit: 2.5, spd: SLOW, range: 4.5, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", projectile: "boulder", splash: 1.4, knock: 1.6, scale: 1.65 },
+    lumberjack: { visual: "lumberjack", hp: 1286, dmg: 244, hit: 0.7, spd: VFAST, range: 1.2, sight: 5.5, radius: 0.44, mass: 5, targets: "ground", scale: 1.45, onDeath: { rage: { radius: 3.2, duration: 7 } } },
+    "ice-golem": { visual: "ice-golem", hp: 1232, dmg: 75, hit: 2.5, spd: SLOW, range: 1.2, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", scale: 1.58, onDeath: { slow: { dmg: 75, radius: 2.5, duration: 2.5 } } },
+    "mega-minion": { visual: "mega-minion", hp: 695, dmg: 258, hit: 1.5, spd: MED, range: 1.4, sight: 5.5, radius: 0.4, mass: 4, targets: "both", flying: true, scale: 1.38 },
+    "dart-goblin": { visual: "dart-goblin", hp: 261, dmg: 116, hit: 0.7, spd: VFAST, range: 6.5, sight: 6.5, radius: 0.32, mass: 2, targets: "both", projectile: "dart", scale: 1.18 },
+    "electro-wizard": { visual: "electro-wizard", hp: 726, dmg: 100, hit: 1.8, spd: FAST, range: 5.0, sight: 5.5, radius: 0.4, mass: 5, targets: "both", projectile: "zap", stun: 0.5, scale: 1.42 },
+    "elite-barbarian": { visual: "elite-barbarian", hp: 1150, dmg: 318, hit: 1.4, spd: VFAST, range: 1.2, sight: 5.5, radius: 0.46, mass: 6, targets: "ground", scale: 1.52 },
+    bat: { visual: "bat", hp: 81, dmg: 67, hit: 1.1, spd: VFAST, range: 1.0, sight: 5.5, radius: 0.24, mass: 1, targets: "both", flying: true, scale: 0.92 },
+    "mega-knight": { visual: "mega-knight", hp: 3650, dmg: 278, hit: 1.7, spd: MED, range: 1.35, sight: 5.5, radius: 0.75, mass: 12, targets: "ground", splash: 1.75, splashSelf: true, scale: 2.2, deploySplash: { dmg: 318, radius: 2.2 } },
+    cannon: { visual: "cannon", building: true, hp: 824, dmg: 211, hit: 0.8, range: 5.5, sight: 5.5, radius: 0.75, mass: 30, targets: "ground", projectile: "cannon", lifetime: 30, scale: 1.75 },
+    tesla: { visual: "tesla", building: true, hp: 954, dmg: 160, hit: 1.1, range: 5.5, sight: 5.5, radius: 0.7, mass: 30, targets: "both", projectile: "zap", lifetime: 30, scale: 1.7, hideIdle: true },
+    mortar: { visual: "mortar", building: true, hp: 1312, dmg: 228, hit: 5.0, range: 11, minRange: 4.5, sight: 11, radius: 0.75, mass: 30, targets: "ground", projectile: "shell", splash: 1.8, lifetime: 30, scale: 1.8 },
+    inferno: { visual: "inferno", building: true, hp: 1716, dmg: 28, dmgRamp: 440, rampTime: 4.0, hit: 0.4, range: 6.0, sight: 6, radius: 0.75, mass: 30, targets: "both", projectile: "beam", lifetime: 30, scale: 1.85, resetOnStun: true },
+    "bomb-tower": { visual: "bomb-tower", building: true, hp: 1664, dmg: 211, hit: 1.6, range: 6.0, sight: 6, radius: 0.8, mass: 30, targets: "ground", projectile: "bomb", splash: 1.65, lifetime: 30, scale: 1.85 },
+    tombstone: { visual: "tombstone", building: true, hp: 422, range: 0, sight: 0, radius: 0.65, mass: 30, targets: "ground", lifetime: 30, scale: 1.5, spawnEvery: 3.1, spawnId: "skeleton", spawnN: 1, onDeath: { spawn: [{ unit: "skeleton", n: 4 }] } },
+    "goblin-hut": { visual: "goblin-hut", building: true, hp: 1032, range: 0, sight: 0, radius: 0.8, mass: 30, targets: "ground", lifetime: 29, scale: 1.9, spawnEvery: 4.7, spawnId: "spear-goblin", spawnN: 1 },
+    collector: { visual: "collector", building: true, hp: 1020, range: 0, sight: 0, radius: 0.75, mass: 30, targets: "ground", lifetime: 70, scale: 1.65, elixirEvery: 8.75 },
+  };
+
+  function troop(id, name, cost, rarity, summons, blurb, extra) {
+    return Object.assign({ id, name, cost, rarity, kind: "troop", summons, blurb }, extra || {});
+  }
+  function bld(id, name, cost, rarity, unit, blurb) {
+    return { id, name, cost, rarity, kind: "building", summons: [{ unit, n: 1 }], blurb };
+  }
+
+  const CARDS = [
+    troop("knight", "Hall Monitor", 3, "common", [{ unit: "knight", n: 1 }], "Melee guard with a shield. Walks at a steady pace and soaks hits."),
+    troop("archers", "Pencil Pair", 3, "common", [{ unit: "archer", n: 2 }], "Two pencil-bows. They shoot ground and air."),
+    troop("goblins", "Ink Gremlins", 2, "common", [{ unit: "goblin", n: 4 }], "Four very fast stabbers. They fall apart if splashed."),
+    troop("spear-goblins", "Quill Gremlins", 2, "common", [{ unit: "spear-goblin", n: 3 }], "Three very fast throwers with a medium reach."),
+    troop("skeletons", "Scrap Notes", 1, "common", [{ unit: "skeleton", n: 3 }], "The cheapest distraction on the desk."),
+    troop("musketeer", "Proctor", 4, "rare", [{ unit: "musketeer", n: 1 }], "One precise long shot, ground or air. Keep a tank in front."),
+    troop("mini-pekka", "Blue Blade", 4, "rare", [{ unit: "mini-pekka", n: 1 }], "Fast, single-target chops. Built to delete tanks."),
+    troop("valkyrie", "Spin Scholar", 4, "rare", [{ unit: "valkyrie", n: 1 }], "Spins in a full circle. Clears notes and gremlins."),
+    troop("hog-rider", "Rush Boar", 4, "rare", [{ unit: "hog", n: 1 }], "Very fast. Ignores troops and heads for buildings."),
+    troop("barbarians", "Reading Circle", 5, "common", [{ unit: "barbarian", n: 5 }], "Five melee readers. A wall against a single rusher."),
+    troop("minions", "Margin Imps", 3, "common", [{ unit: "minion", n: 3 }], "Three flyers. Ground-only fighters cannot touch them."),
+    troop("minion-horde", "Imp Cloud", 5, "common", [{ unit: "minion", n: 6 }], "Six imps. Enormous damage if they are not spelled."),
+    troop("balloon", "Bomb Blimp", 5, "epic", [{ unit: "balloon", n: 1 }], "Flies at buildings and bursts when it goes down."),
+    troop("witch", "Cite Caster", 5, "epic", [{ unit: "witch", n: 1 }], "Splash bolts, plus a scrap note on a timer."),
+    troop("skeleton-army", "Note Flood", 3, "epic", [{ unit: "skeleton", n: 14 }], "A crowd of notes. Deadly to anything that hits one at a time."),
+    troop("bomber", "Eraser Toss", 2, "common", [{ unit: "bomber", n: 1 }], "Lobs erasers at ground groups. Cannot shoot up."),
+    troop("baby-dragon", "Pocket Drake", 4, "epic", [{ unit: "baby-dragon", n: 1 }], "A flying splash attacker."),
+    troop("prince", "Lance Scholar", 5, "epic", [{ unit: "prince", n: 1 }], "After a long run the next hit hits twice as hard."),
+    troop("wizard", "Formula Sage", 5, "rare", [{ unit: "wizard", n: 1 }], "Area fire that reaches ground and air."),
+    troop("giant", "Bound Giant", 5, "rare", [{ unit: "giant", n: 1 }], "Slow building-seeker. Put ranged cards behind him."),
+    troop("giant-skeleton", "Bomb Binder", 6, "epic", [{ unit: "giant-skeleton", n: 1 }], "Drops a huge bomb shortly after he falls."),
+    troop("pekka", "Iron Final", 7, "epic", [{ unit: "pekka", n: 1 }], "Slow armor and a sword that ends a duel in one or two hits."),
+    troop("golem", "Tome Golem", 8, "epic", [{ unit: "golem", n: 1 }], "The slowest tank. Splits into two smaller tomes."),
+    troop("ice-wizard", "Frost Lecturer", 3, "legendary", [{ unit: "ice-wizard", n: 1 }], "Low damage. Every splash hit slows movement and attacks."),
+    troop("royal-giant", "Long Dean", 6, "common", [{ unit: "royal-giant", n: 1 }], "Outranges a side tower and only aims at buildings."),
+    troop("guards", "Shield Notes", 3, "epic", [{ unit: "guard", n: 3 }], "Shields break first. The spears are still there after."),
+    troop("princess", "Laureate", 3, "legendary", [{ unit: "princess", n: 1 }], "Very long splash range. She dies if anything reaches her."),
+    troop("dark-prince", "Night Lance", 4, "epic", [{ unit: "dark-prince", n: 1 }], "A shielded charge that splashes when it connects."),
+    troop("three-musketeers", "Three Proctors", 9, "rare", [{ unit: "musketeer", n: 3 }], "Three proctors. Spread them or one spell takes the set."),
+    troop("lava-hound", "Ember Hound", 7, "legendary", [{ unit: "lava-hound", n: 1 }], "A flying tank that bursts into pups."),
+    troop("ice-spirit", "Frost Wisp", 1, "common", [{ unit: "ice-spirit", n: 1 }], "Dashes in, freezes a small circle, and is gone."),
+    troop("miner", "Stack Digger", 3, "legendary", [{ unit: "miner", n: 1 }], "Can be placed on either side of the river.", { deployAnywhere: true }),
+    troop("sparky", "Coil Cart", 6, "legendary", [{ unit: "sparky", n: 1 }], "Charges a blast that erases clumps. A stun resets the coil."),
+    troop("bowler", "Boulder Roll", 5, "epic", [{ unit: "bowler", n: 1 }], "Rolls a stone that knocks ground troops backward."),
+    troop("lumberjack", "Red Editor", 4, "legendary", [{ unit: "lumberjack", n: 1 }], "Very fast chops. Drops a crunch-time vial when he falls."),
+    troop("ice-golem", "Frost Block", 2, "rare", [{ unit: "ice-golem", n: 1 }], "A cheap slow body. Chills nearby enemies when it breaks."),
+    troop("mega-minion", "Armored Imp", 3, "rare", [{ unit: "mega-minion", n: 1 }], "One tough flyer. Harder to remove than a swarm."),
+    troop("dart-goblin", "Pin Gremlin", 3, "rare", [{ unit: "dart-goblin", n: 1 }], "Very fast, long range, and quick to fall."),
+    troop("goblin-gang", "Gremlin Crew", 3, "common", [{ unit: "goblin", n: 3 }, { unit: "spear-goblin", n: 2 }], "Stabbers and quill-throwers on one card."),
+    troop("electro-wizard", "Volt Tutor", 4, "legendary", [{ unit: "electro-wizard", n: 1 }], "Zaps and briefly stuns. Resets a charging coil."),
+    troop("elite-barbarians", "Sprint Readers", 6, "common", [{ unit: "elite-barbarian", n: 2 }], "Two very fast, heavy hitters."),
+    troop("bats", "Ink Bats", 2, "common", [{ unit: "bat", n: 5 }], "A cloud of tiny flyers. Any splash removes them."),
+    troop("mega-knight", "Slam Dean", 7, "legendary", [{ unit: "mega-knight", n: 1 }], "Slams on landing, then splashes every swing."),
+
+    { id: "zap", name: "Jolt", cost: 2, rarity: "common", kind: "spell", blurb: "A small shock. Stuns briefly and resets charges.", spell: { type: "zap", radius: 2.5, dmg: 192, stun: 0.5 } },
+    { id: "arrows", name: "Pencil Rain", cost: 3, rarity: "common", kind: "spell", blurb: "A wide volley. The usual answer to imps and bats.", spell: { type: "arrows", radius: 3.5, dmg: 243, delay: 0.28 } },
+    { id: "fireball", name: "Comet Ink", cost: 4, rarity: "rare", kind: "spell", blurb: "A traveling blast with a medium burn radius.", spell: { type: "fireball", radius: 2.5, dmg: 689, speed: 16 } },
+    { id: "rocket", name: "Heavy Comet", cost: 6, rarity: "rare", kind: "spell", blurb: "Slow, small, and devastating where it lands.", spell: { type: "rocket", radius: 2.0, dmg: 1486, speed: 9 } },
+    { id: "the-log", name: "Rolling Ruler", cost: 2, rarity: "legendary", kind: "spell", blurb: "Rolls forward, smacking ground troops backward.", spell: { type: "log", radius: 1.6, dmg: 290, length: 11, knock: 2.2, speed: 12 } },
+    { id: "freeze", name: "Hard Pause", cost: 4, rarity: "epic", kind: "spell", blurb: "Locks a circle for four seconds, towers included.", spell: { type: "freeze", radius: 3.0, dmg: 95, duration: 4 } },
+    { id: "poison", name: "Ink Pool", cost: 4, rarity: "epic", kind: "spell", blurb: "Damage over time. Strong on clumps and side towers.", spell: { type: "poison", radius: 3.5, dps: 62, duration: 8 } },
+    { id: "lightning", name: "Bolt Trio", cost: 6, rarity: "epic", kind: "spell", blurb: "Three bolts seek the highest health in the circle.", spell: { type: "lightning", radius: 3.5, dmg: 877, stun: 0.5, hits: 3 } },
+    { id: "rage", name: "Crunch Time", cost: 2, rarity: "epic", kind: "spell", blurb: "Friends inside move and attack faster.", spell: { type: "rage", radius: 5.0, duration: 6 } },
+    { id: "goblin-barrel", name: "Gremlin Keg", cost: 3, rarity: "epic", kind: "spell", blurb: "Thrown anywhere. Three ink gremlins climb out.", spell: { type: "barrel", radius: 1.3, speed: 14 } },
+    { id: "graveyard", name: "Scrap Yard", cost: 5, rarity: "legendary", kind: "spell", blurb: "Notes crawl up inside the circle for several seconds.", spell: { type: "graveyard", radius: 4.0, duration: 8.5, every: 0.5 } },
+    { id: "tornado", name: "Draft Vortex", cost: 3, rarity: "epic", kind: "spell", blurb: "Pulls troops to the center. Can wake a back tower.", spell: { type: "tornado", radius: 5.5, dmg: 70, duration: 1.1, pull: 4.2 } },
+
+    bld("cannon", "Courtyard Gun", 3, "common", "cannon", "Quick ground defense. Fades after 30 seconds."),
+    bld("tesla", "Hidden Coil", 4, "common", "tesla", "Pops up to hit ground and air, then ducks when idle."),
+    bld("mortar", "Siege Tube", 4, "common", "mortar", "Long shells. Blind to anything standing too close."),
+    bld("inferno-tower", "Beam Spire", 5, "rare", "inferno", "A beam that grows until the lock breaks or the target is stunned."),
+    bld("bomb-tower", "Splash Keep", 4, "rare", "bomb-tower", "Splash defense against ground swarms."),
+    bld("tombstone", "Note Stone", 3, "rare", "tombstone", "Spawns notes, then spills more when it breaks."),
+    bld("goblin-hut", "Quill Hut", 5, "rare", "goblin-hut", "Sends a quill gremlin out on a timer."),
+    bld("elixir-collector", "Focus Well", 6, "rare", "collector", "Pumps extra Focus. Protect it."),
+  ];
+
+  const byId = {};
+  CARDS.forEach(function (c) { byId[c.id] = c; });
+
+  SA.UNITS = U;
+  SA.CARDS = CARDS;
+  SA.CARD = byId;
+  SA.FOCUS_MAX = 10;
+  SA.FOCUS_RATE = 1 / 2.8;
+  SA.DEPLOY_TIME = 1;
+  SA.DEFAULT_DECK = ["knight", "archers", "musketeer", "giant", "fireball", "arrows", "cannon", "minions"];
+  SA.AI_DECKS = {
+    easy: ["knight", "archers", "goblins", "spear-goblins", "cannon", "arrows", "bomber", "minions"],
+    medium: ["hog-rider", "musketeer", "valkyrie", "cannon", "fireball", "the-log", "skeletons", "mini-pekka"],
+    hard: ["hog-rider", "musketeer", "mega-knight", "electro-wizard", "fireball", "zap", "bats", "mini-pekka"],
+  };
+  SA.rarityColor = function (r) {
+    if (r === "rare") return "#f08a24";
+    if (r === "epic") return "#b05cff";
+    if (r === "legendary") return "#f2c14e";
+    return "#b7c0cc";
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
