@@ -524,6 +524,19 @@
     return best;
   };
 
+  Match.prototype.nearestFriend = function (unit) {
+    let best = null;
+    let bestD = 1e9;
+    for (let i = 0; i < this.units.length; i++) {
+      const f = this.units[i];
+      if (f.dead || f.side !== unit.side || f.building || f.id === unit.id) continue;
+      let d = dist(unit, f);
+      if (f.hp < f.maxHp) d -= 3;
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    return best;
+  };
+
   Match.prototype.acquire = function (unit) {
     if (unit.targets === "buildings") return this.nearestBuilding(unit);
     const cur = this.findById(unit.targetId);
@@ -968,6 +981,7 @@
       return;
     }
     let target = this.acquire(unit);
+    if (unit.kamikaze && unit.kamikaze.heal) target = this.nearestFriend(unit);
     if (target && unit.minRange && dist(unit, target) < unit.minRange) {
       target = null;
       const alt = this.goalTower(unit);
@@ -980,6 +994,15 @@
     unit.beamY = null;
     if (unit.hideIdle) unit.buried = target ? Math.max(0, unit.buried - dt * 3) : Math.min(1, unit.buried + dt * 2);
     if (!target) {
+      if (unit.kamikaze && unit.kamikaze.heal) {
+        const king = this.goalTower(unit);
+        if (king) {
+          unit.moving = true;
+          const wp = this.waypoint(unit, king.x, king.y);
+          this.moveToward(unit, wp.x, wp.y, dt);
+          return;
+        }
+      }
       unit.moving = false;
       unit.attacking = false;
       return;

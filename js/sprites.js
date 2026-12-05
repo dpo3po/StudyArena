@@ -228,6 +228,8 @@
     pekka: { body: "armor", hat: "visor", weapon: "big", bulk: 1.35, coat: "#111827" },
     "mega-knight": { body: "armor", hat: "helm", weapon: "fist", bulk: 1.4, coat: "#3b2f63" },
     guard: { body: "bone", hat: "none", weapon: "spear", shield: 1 },
+    berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
+    "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
 
   function hat(ctx, kind, C, spec) {
@@ -473,10 +475,10 @@
     ctx.restore();
   }
 
-  function spirit(ctx, P) {
+  function spirit(ctx, P, body, head) {
     const b = Math.sin((P.flap || 0) * 2) * 2;
-    ellipse(ctx, 0, b - 10, 8, 11, "#e0f2fe", 2.2);
-    ellipse(ctx, 0, b - 20, 5, 5, "#7dd3fc", 2);
+    ellipse(ctx, 0, b - 10, 8, 11, body || "#e0f2fe", 2.2);
+    ellipse(ctx, 0, b - 20, 5, 5, head || "#7dd3fc", 2);
     eye(ctx, -2, b - 21);
     eye(ctx, 2, b - 21);
   }
@@ -583,7 +585,10 @@
     else if (visual === "ice-golem") golem(ctx, false, true);
     else if (visual === "lava-hound") hound(ctx, false);
     else if (visual === "lava-pup") hound(ctx, true);
-    else if (visual === "ice-spirit") spirit(ctx, P);
+    else if (visual === "ice-spirit") spirit(ctx, P, "#e0f2fe", "#7dd3fc");
+    else if (visual === "fire-spirit") spirit(ctx, P, "#fb923c", "#fde68a");
+    else if (visual === "electro-spirit") spirit(ctx, P, "#fde68a", "#67e8f9");
+    else if (visual === "heal-spirit") spirit(ctx, P, "#86efac", "#bbf7d0");
     else if (visual === "sparky") sparky(ctx, P);
     else if (PEOPLE[visual]) human(ctx, PEOPLE[visual], P, C);
     else prop(ctx, visual, C);
