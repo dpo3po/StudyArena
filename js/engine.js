@@ -84,6 +84,7 @@
     this.crowns = { player: 0, enemy: 0 };
     this.focus = { player: 5, enemy: 5 };
     this.hands = { player: [], enemy: [] };
+    this.champOut = { player: null, enemy: null };
     this.queues = { player: [], enemy: [] };
     this.aiCd = 1.1;
     this._id = 1;
@@ -147,8 +148,10 @@
 
   Match.prototype.cycle = function (side, handIndex, played) {
     const nxt = this.queues[side].shift();
-    this.hands[side][handIndex] = nxt;
-    this.queues[side].push(played);
+    this.hands[side][handIndex] = nxt || null;
+    const card = CARD[played];
+    if (card && card.champion) this.champOut[side] = played;
+    else this.queues[side].push(played);
   };
 
   Match.prototype.focusRate = function () {
@@ -286,11 +289,11 @@
         px = 1.4 + (15.2 / (parts.length - 1)) * i;
         py = y;
       }
-      this.spawnUnit(side, parts[i], px, py, true);
+      this.spawnUnit(side, parts[i], px, py, true, card.champion && i === 0 ? card.id : "");
     }
   };
 
-  Match.prototype.spawnUnit = function (side, key, x, y, fromCard) {
+  Match.prototype.spawnUnit = function (side, key, x, y, fromCard, championCard) {
     if (this.units.length > 96) return null;
     const src = U[key];
     if (!src) return null;
@@ -374,6 +377,16 @@
       parry: src.parry || 0,
       parryCd: 0,
       parryReady: !!src.parry,
+      championCard: championCard || "",
+      ability: championCard && CARD[championCard] ? CARD[championCard].ability : null,
+      abilityUses: championCard && CARD[championCard] && CARD[championCard].ability ? CARD[championCard].ability.uses : 0,
+      abilityCd: 0,
+      abilityLeft: 0,
+      abilityHaste: 0,
+      abilitySlow: 0,
+      souls: 0,
+      goldDashes: 0,
+      linkLeft: 0,
       canCloak: !!src.canCloak,
       cloak: src.canCloak ? 1 : 0,
       cloakBack: 0,
@@ -630,6 +643,7 @@
     let haste = 1;
     if (unit.slowT > 0) haste *= unit.slowPow || 0.65;
     if (unit.rageT > 0) haste *= 1.3;
+    if (unit.abilitySlow) haste *= unit.abilitySlow;
     if (unit.enrageAt && unit.hp <= unit.maxHp * unit.enrageAt) haste *= 1.6;
     if (unit.charge && unit.chargeDist > 2.6) haste *= 2.4 / Math.max(0.4, unit.spd);
     const step = unit.spd * haste * dt;
@@ -658,6 +672,17 @@
     if (!vic || vic.dead || amount <= 0) return;
     if (vic.intangible > 0) return;
     if (vic.hideIdle && vic.buried > 0.55) return;
+    if (vic.monkOn) {
+      if (!src) {
+        const back = opt.from ? this.findById(opt.from) : null;
+        if (back && !back.dead && back.side !== vic.side) this.hurt(back, amount, null, { noReflect: true });
+        else {
+          const tower = this.goalTower(vic);
+          if (tower) this.hurt(tower, Math.round(amount * 0.35), null, { noReflect: true });
+        }
+      }
+      amount = Math.max(1, Math.round(amount * 0.35));
+    }
     if (vic.parryReady && src && !opt.noReflect && !src.towerKind && !src.building && !src.flying && (src.range || 0) <= 2.2) {
       vic.parryReady = false;
       vic.parryCd = vic.parry;
@@ -733,6 +758,17 @@
       return;
     }
     if (vic.curse && !vic.building) this.spawnUnit(vic.curse, vic.curseUnit || "goblin", vic.x, vic.y, false);
+    if (!vic.building && !vic.towerKind) {
+      for (let i = 0; i < this.units.length; i++) {
+        const king = this.units[i];
+        if (king.dead || !king.ability || king.ability.kind !== "souls" || king === vic) continue;
+        king.souls = Math.min(10, (king.souls || 0) + 1);
+      }
+    }
+    if (vic.championCard && this.champOut[vic.side] === vic.championCard) {
+      this.queues[vic.side].push(vic.championCard);
+      this.champOut[vic.side] = null;
+    }
     this.fx.push({ kind: "poof", x: vic.x, y: vic.y, t: 0, life: 0.45, scale: vic.scale || 1 });
     if (!vic.didDeath) {
       vic.didDeath = true;
@@ -981,7 +1017,7 @@
       }
       this.emit("hit", { melee: !unit.projectile });
       if (unit.dmgRamp) unit.ramp += unit.hit;
-      if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
+      if (unit.canCloak && !(unit.abilityLeft > 0)) { unit.cloak = 0; unit.cloakBack = 1.5; }
       if (unit.healOnHit) {
         for (let i = 0; i < this.units.length; i++) {
           const f = this.units[i];
@@ -1100,6 +1136,54 @@
     }
     if (unit.runeLeft > 0) unit.runeLeft -= dt;
     if (unit.intangible > 0) unit.intangible -= dt;
+    if (unit.abilityCd > 0) unit.abilityCd -= dt;
+    if (unit.abilityLeft > 0) {
+      unit.abilityLeft -= dt;
+      if (unit.ability && unit.ability.kind === "cloak") { unit.canCloak = true; unit.cloak = 1; }
+      if (unit.abilityLeft <= 0) {
+        unit.abilityHaste = 0;
+        unit.abilitySlow = 0;
+        unit.monkOn = false;
+        if (unit.ability && unit.ability.kind === "cloak") { unit.canCloak = false; unit.cloak = 0; }
+      }
+    }
+    if (unit.linkLeft > 0) {
+      unit.linkLeft -= dt;
+      unit.linkTick = (unit.linkTick || 0) - dt;
+      if (unit.linkTick <= 0) {
+        unit.linkTick = 0.5;
+        const tick = Math.round((unit.ability.link || 188) * 0.5);
+        this.damageArea(unit.side, unit.x, unit.y, unit.ability.radius || 2, tick, { air: true });
+        for (let i = 0; i < this.units.length; i++) {
+          const m = this.units[i];
+          if (m.dead || m.side !== unit.side || m.key !== "goblin-monster") continue;
+          this.damageArea(unit.side, m.x, m.y, unit.ability.radius || 2, tick, { air: true });
+        }
+      }
+    }
+    if (unit.goldDashes > 0 && unit.freeze <= 0) {
+      let nxt = null;
+      let best = unit.goldRange || 5;
+      const pool = this.units.concat(this.towers);
+      for (let i = 0; i < pool.length; i++) {
+        const o = pool[i];
+        if (!o || o.dead || o.side === unit.side || (unit.goldHit && unit.goldHit[o.id])) continue;
+        if (o.flying) continue;
+        const d = dist(unit, o);
+        if (d < best) { best = d; nxt = o; }
+      }
+      if (nxt) {
+        const dir = unit.side === "player" ? 1 : -1;
+        unit.x = clamp(nxt.x, 0.6, 17.4);
+        unit.y = clamp(nxt.y + dir * 0.5, 0.6, 31.4);
+        unit.intangible = 0.3;
+        this.hurt(nxt, unit.goldDmg || unit.dmg, unit, {});
+        unit.goldHit[nxt.id] = 1;
+        unit.goldDashes -= 1;
+        if (nxt.towerKind) unit.goldDashes = 0;
+        this.fx.push({ kind: "slash", x: nxt.x, y: nxt.y, t: 0, life: 0.18 });
+      }
+    }
     if (unit.panicAt && !unit.panicked && unit.hp <= unit.maxHp * unit.panicAt) {
       unit.panicked = true;
       unit.targets = "buildings";
@@ -1232,7 +1316,7 @@
         if (unit.dashSafe) unit.intangible = 0.35;
         this.fx.push({ kind: "slash", x: target.x, y: target.y, t: 0, life: 0.22 });
         unit.dashCd = 4;
-        if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
+        if (unit.canCloak && !(unit.abilityLeft > 0)) { unit.cloak = 0; unit.cloakBack = 1.5; }
       }
     }
     const ranged = this.inAttackRange(unit, target);
@@ -1256,6 +1340,7 @@
       unit.attacking = true;
       let haste = 1;
       if (unit.rageT > 0) haste *= 1.3;
+      if (unit.abilityHaste) haste *= unit.abilityHaste;
       if (unit.enrageAt && unit.hp <= unit.maxHp * unit.enrageAt) haste *= 1.6;
       if (unit.slowT > 0) haste *= unit.slowPow || 0.65;
       const period = unit.hit / haste;
@@ -1518,7 +1603,7 @@
         }
       }
     } else if (target && !target.dead) {
-      this.hurt(target, p.dmg, null, { stun: p.stun, slow: p.slow });
+      this.hurt(target, p.dmg, null, { stun: p.stun, slow: p.slow, from: p.from });
       if (p.hex && !target.building && !target.towerKind) {
         target.curse = p.hex;
         target.curseUnit = "hog";
@@ -1863,6 +1948,105 @@
     this.emit("end", { winner: this.winner, reason: this.winReason });
   };
 
+  Match.prototype.championUnit = function (side) {
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (!u.dead && u.side === side && u.championCard) return u;
+    }
+    return null;
+  };
+
+  Match.prototype.tryAbility = function (side) {
+    const u = this.championUnit(side);
+    if (!u || !u.ability || u.abilityUses <= 0 || u.abilityCd > 0) return false;
+    if (this.focus[side] + 1e-4 < u.ability.cost) return false;
+    if (side === "enemy" && this.focus[side] < u.ability.cost + 2) return false;
+    this.focus[side] -= u.ability.cost;
+    u.abilityUses -= 1;
+    if (u.ability.cooldown) u.abilityCd = u.ability.cooldown;
+    this.runAbility(u);
+    this.emit("ability", { side: side, kind: u.ability.kind });
+    return true;
+  };
+
+  Match.prototype.runAbility = function (u) {
+    const ab = u.ability;
+    const self = this;
+    if (ab.kind === "cloak") {
+      u.abilityLeft = ab.duration;
+      u.abilityHaste = ab.haste;
+      u.abilitySlow = ab.slow;
+      u.canCloak = true;
+      u.cloak = 1;
+    } else if (ab.kind === "chaindash") {
+      u.goldDashes = ab.dashes;
+      u.goldDmg = ab.dashDmg;
+      u.goldRange = ab.range;
+      u.goldHit = {};
+    } else if (ab.kind === "escape") {
+      const ox = u.x;
+      const oy = u.y;
+      u.x = clamp(18 - u.x, 0.6, 17.4);
+      u.intangible = 0.5;
+      this.zones.push({
+        kind: "fuse", t: 0, life: 1, fire: function () {
+          self.damageArea(u.side, ox, oy, 2, ab.bomb, { air: true });
+          self.fx.push({ kind: "boom", x: ox, y: oy, t: 0, life: 0.4, radius: 2 });
+          for (let i = 0; i < self.units.length; i++) {
+            const o = self.units[i];
+            if (o.dead || o.side === u.side || o.building) continue;
+            if (dist({ x: ox, y: oy }, o) > 2.2) continue;
+            const dx = o.x - ox;
+            const dy = o.y - oy;
+            const d = Math.hypot(dx, dy) || 1;
+            o.kbx = (o.kbx || 0) + (dx / d) * 1.8;
+            o.kby = (o.kby || 0) + (dy / d) * 1.8;
+          }
+        },
+      });
+    } else if (ab.kind === "souls") {
+      const n = (ab.min || 6) + Math.min(ab.souls || 10, u.souls || 0);
+      u.souls = 0;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 0.6 + Math.random() * 3.2;
+        this.spawnUnit(u.side, "skeleton", u.x + Math.cos(a) * r, u.y + Math.sin(a) * r, false);
+      }
+      this.fx.push({ kind: "grave", x: u.x, y: u.y, t: 0, life: 0.6, radius: 3 });
+    } else if (ab.kind === "monk") {
+      u.monkOn = true;
+      u.abilityLeft = ab.duration;
+    } else if (ab.kind === "rescue") {
+      const dir = u.side === "player" ? -1 : 1;
+      const g = this.spawnUnit(u.side, ab.unit, u.x, u.y + dir * 1.2, false);
+      if (g) {
+        g.dashDmg = ab.charge;
+        g.dashMin = 0.2;
+        g.dashMax = 6;
+        g.dashCd = 0;
+      }
+    } else if (ab.kind === "link") {
+      u.linkLeft = ab.duration;
+      u.linkTick = 0;
+    } else if (ab.kind === "getaway") {
+      u.canCloak = true;
+      u.cloak = 1;
+      u.abilityLeft = ab.hide || 1;
+      const id = u.id;
+      const y0 = u.y;
+      const side = u.side;
+      this.zones.push({
+        kind: "fuse", t: 0, life: ab.hide || 1, fire: function () {
+          const who = self.findById(id);
+          if (!who || who.dead) return;
+          const dir = side === "player" ? 1 : -1;
+          who.y = clamp(y0 + dir * (ab.distance || 6), 0.6, 31.4);
+          who.intangible = 0.3;
+        },
+      });
+    }
+  };
+
   Match.prototype.ai = function (dt) {
     this.aiCd -= dt;
     if (this.aiCd > 0) return;
@@ -1870,6 +2054,7 @@
     this.aiCd = diff === "hard" ? 0.62 : diff === "easy" ? 2.5 : 1.25;
     if (diff === "easy" && Math.random() < 0.42) return;
     const side = "enemy";
+    this.tryAbility(side);
     const hand = this.hands[side];
     const focus = this.focus[side];
     const affordable = [];

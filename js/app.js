@@ -69,7 +69,10 @@
     return Array.isArray(list) && list.length > 0 && list.length <= 8 && list.every(function (id) { return SA.CARD[id]; });
   }
   function validDeck(list) {
-    return cardList(list) && list.length === 8;
+    if (!cardList(list) || list.length !== 8) return false;
+    let champs = 0;
+    list.forEach(function (id) { if (SA.CARD[id] && SA.CARD[id].champion) champs += 1; });
+    return champs <= 1;
   }
 
   function show(id) {
@@ -221,7 +224,9 @@
       b.addEventListener("click", function () {
         const at = state.deck.indexOf(card.id);
         if (at >= 0) state.deck.splice(at, 1);
-        else if (state.deck.length < 8) state.deck.push(card.id);
+        else if (card.champion && state.deck.some(function (id) { return SA.CARD[id] && SA.CARD[id].champion; })) {
+          $("card-blurb").textContent = card.name + " is a champion. A deck can hold only one.";
+        } else if (state.deck.length < 8) state.deck.push(card.id);
         $("card-blurb").textContent = card.name + " · " + card.topic + " · " + card.blurb;
         renderDeck();
       });
@@ -389,6 +394,16 @@
       ban.hidden = false;
       ban.innerHTML = "<strong>" + match.banner.text + "</strong><em>" + match.banner.sub + "</em>";
     } else ban.hidden = true;
+    const champ = match.championUnit("player");
+    const ability = $("ability");
+    if (!champ || !champ.ability) ability.hidden = true;
+    else {
+      ability.hidden = false;
+      const ab = champ.ability;
+      const ready = champ.abilityUses > 0 && champ.abilityCd <= 0 && match.focus.player + 0.001 >= ab.cost && match.phase !== "countdown" && !match.over;
+      ability.disabled = !ready;
+      ability.textContent = champ.abilityUses <= 0 ? "Used" : (champ.abilityCd > 0 ? ab.cost + " · " + champ.abilityCd.toFixed(1) + "s" : "Ability " + ab.cost);
+    }
     document.querySelectorAll(".hand-card").forEach(function (el, i) {
       const id = match.hands.player[i];
       if (!id) return;
@@ -432,8 +447,16 @@
     hand.appendChild(next);
     for (let i = 0; i < 4; i++) {
       const id = match.hands.player[i];
-      const card = SA.CARD[id];
+      const card = id && SA.CARD[id];
       const el = document.createElement("button");
+      if (!card) {
+        el.type = "button";
+        el.className = "hand-card";
+        el.disabled = true;
+        el.textContent = "Away";
+        hand.appendChild(el);
+        continue;
+      }
       el.type = "button";
       el.className = "hand-card";
       el.style.borderColor = SA.rarityColor(card.rarity);
@@ -956,6 +979,14 @@
       save();
       paintMenu();
     });
+  });
+  $("ability").addEventListener("click", function () {
+    if (!match || match.over) return;
+    if (match.tryAbility("player")) {
+      sfx.ensure();
+      sfx.play("ui");
+      paintHud();
+    }
   });
   $("open-deck").addEventListener("click", function () { show("deck"); renderDeck(); });
   $("deck-back").addEventListener("click", function () { commitDeck(); paintMenu(); show("menu"); });

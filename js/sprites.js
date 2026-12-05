@@ -244,6 +244,9 @@
     "spirit-ground": { body: "robe", hat: "point", weapon: "staff", coat: "#7c3aed", hair: "#e9d5ff" },
     "boss-bandit": { body: "cloth", hat: "hood", weapon: "sword", coat: "#7f1d1d", bulk: 1.15 },
     ronin: { body: "cloth", hat: "hood", weapon: "big", coat: "#1e293b", hair: "#e2e8f0" },
+    "archer-queen": { body: "cloth", hat: "crown", weapon: "pencil", hair: "#c084fc", coat: "#6b21a8", slim: 1 },
+    "golden-knight": { body: "armor", hat: "crown", weapon: "sword", shield: 1, coat: "#f5c451" },
+    "skeleton-king": { body: "bone", hat: "crown", weapon: "big", coat: "#1e3a8a" },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };

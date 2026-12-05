@@ -259,6 +259,23 @@ button.ghost, .bar button, .tiny, #q-cancel, #pad-clear {
 .vol input { width: 110px; }
 .blurb { margin: 0; padding: 0 14px; color: #d5e2f4; font-size: 13px; }
 #match { position: relative; background: #07140c; }
+.ability {
+  position: absolute;
+  right: 10px;
+  bottom: calc(16dvh + 8px);
+  z-index: 6;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 2px solid #f0abfc;
+  background: #6b21a8;
+  color: white;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.ability:disabled { opacity: 0.45; }
 #stage { flex: 1; min-height: 0; position: relative; display: block; padding: 0; }
 #arena { display: block; margin: 0 auto; background: #14301c; border-radius: 0; touch-action: none; }
 .hud {
