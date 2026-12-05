@@ -410,7 +410,7 @@
     } else if (s.type === "log" || s.type === "barrel") {
       const dir = side === "player" ? -1 : 1;
       this.projectiles.push({
-        kind: "log", side: side, x: x, y: y, dir: dir, speed: s.speed, left: s.type === "barrel" ? 6.5 : 12, width: s.width,
+        kind: "log", side: side, x: x, y: y, dir: dir, speed: s.speed, left: s.distance || (s.type === "barrel" ? 4.5 : 10.1), width: s.width, gone: 0,
         dmg: s.dmg, crown: s.crown, knock: s.knock, hit: {}, alive: true, style: "log", spawn: s.spawn || "",
       });
     } else if (s.type === "tornado") {
@@ -1103,6 +1103,7 @@
     if (p.kind === "log") {
       p.y += p.dir * p.speed * dt;
       p.left -= p.speed * dt;
+      p.gone = (p.gone || 0) + p.speed * dt;
       for (let i = 0; i < this.units.length; i++) {
         const u = this.units[i];
         if (u.dead || u.side === p.side || u.flying || u.building || p.hit[u.id]) continue;

@@ -733,20 +733,44 @@
     const y = p.y * s;
     ctx.save();
     if (p.kind === "log" || p.style === "log") {
+      const barrel = !!p.spawn;
+      const spin = (p.gone || 0) * (barrel ? 3.2 : 2.4);
       ctx.translate(x, y);
-      ctx.rotate(p.dir < 0 ? -0.15 : 0.15);
-      ctx.fillStyle = "#c4894a";
-      rr(ctx, -s * 0.95, -s * 0.2, s * 1.9, s * 0.4, 8);
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.22, (barrel ? 0.42 : 0.95) * s, s * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#172033";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(90,40,10,.45)";
-      for (let i = -2; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * s * 0.28, -s * 0.16);
-        ctx.lineTo(i * s * 0.28, s * 0.16);
+      ctx.rotate(spin);
+      if (barrel) {
+        ctx.fillStyle = "#a16207";
+        rr(ctx, -s * 0.28, -s * 0.36, s * 0.56, s * 0.72, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#172033";
+        ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.strokeStyle = "#f5e6c8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.22, -s * 0.12);
+        ctx.lineTo(s * 0.22, -s * 0.12);
+        ctx.moveTo(-s * 0.22, s * 0.12);
+        ctx.lineTo(s * 0.22, s * 0.12);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#d4a056";
+        rr(ctx, -s * 1.05, -s * 0.22, s * 2.1, s * 0.44, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#172033";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(90,40,10,.55)";
+        ctx.lineWidth = 2;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * s * 0.32, -s * 0.16);
+          ctx.lineTo(i * s * 0.32, s * 0.16);
+          ctx.stroke();
+        }
       }
     } else if (p.kind === "snowball" || p.style === "snowball") {
       const prog = Math.min(1, (p.gone || 0) / (p.total || 1));
