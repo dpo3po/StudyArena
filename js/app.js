@@ -511,9 +511,8 @@
   function pointToTile(e) {
     const canvas = $("arena");
     const r = canvas.getBoundingClientRect();
-    const lift = e.pointerType === "pen" ? 28 : 72;
     let x = ((e.clientX - r.left) / r.width) * 18;
-    let y = ((e.clientY - lift - r.top) / r.height) * 32;
+    let y = ((e.clientY - r.top) / r.height) * 32;
     x = Math.max(0.5, Math.min(17.5, Math.round(x * 2) / 2));
     y = Math.max(0.5, Math.min(31.5, Math.round(y * 2) / 2));
     drag.tx = x;
