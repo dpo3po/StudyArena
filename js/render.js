@@ -204,7 +204,7 @@
   Renderer.prototype.tower = function (ctx, t, s, time) {
     const king = t.towerKind === "king";
     const foot = (t.radius || (king ? 2 : 1.5)) * 2;
-    const tilesTall = king ? 4 : 3;
+    const tilesTall = king ? 3.15 : 2.45;
     const team = t.side === "player" ? "#3b82f6" : "#ef4444";
     const teamDeep = t.side === "player" ? "#1d4ed8" : "#b91c1c";
     const ratio = t.dead ? 0 : Math.max(0, t.hp / t.maxHp);
@@ -238,7 +238,7 @@
     }
     const ground = s * 0.12;
     const crown = ground - tilesTall * s;
-    const rx = foot * s * 0.5;
+    const rx = foot * s * 0.56;
     const ry = rx * 0.36;
     const topW = rx * 2;
     const shaftW = topW;
@@ -251,21 +251,16 @@
     cyl.addColorStop(0.78, "#8a8378");
     cyl.addColorStop(1, "#3f3a34");
     ctx.beginPath();
-    ctx.moveTo(-rx, botY);
-    ctx.lineTo(-rx, topY);
-    ctx.ellipse(0, topY, rx, ry, 0, Math.PI, 0, true);
-    ctx.lineTo(rx, botY);
-    ctx.ellipse(0, botY, rx, ry, 0, 0, Math.PI);
-    ctx.closePath();
+    ctx.rect(-rx, topY, rx * 2, botY - topY);
     ctx.fillStyle = cyl;
     ctx.fill();
     ctx.strokeStyle = "#172033";
     ctx.lineWidth = Math.max(1.6, s * 0.045);
-    ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(0, botY, rx * 1.08, ry * 1.15, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#7a7368";
-    ctx.fill();
+    ctx.moveTo(-rx, botY);
+    ctx.lineTo(-rx, topY);
+    ctx.moveTo(rx, botY);
+    ctx.lineTo(rx, topY);
     ctx.stroke();
     ctx.save();
     ctx.beginPath();
@@ -341,11 +336,6 @@
       ctx.strokeStyle = "#172033";
       ctx.strokeRect(mx - s * 0.09, my - s * 0.26, s * 0.18, s * 0.26);
     }
-    ctx.beginPath();
-    ctx.ellipse(0, botY, rx * 0.22, ry * 0.45, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#3f342c";
-    ctx.fill();
-    ctx.stroke();
     if (king) {
       ctx.save();
       ctx.translate(0, topY + s * 0.08);
