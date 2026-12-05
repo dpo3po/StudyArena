@@ -63,7 +63,7 @@
   put("bomb-tower", { hp: 1356, dmg: 222, hit: 1.8, range: 6, splash: 1.5, lifetime: 30, radius: 0.8, onDeath: { bomb: { dmg: 222, radius: 1.8 } } });
   put("tombstone", { hp: 529, lifetime: 30, spawnEvery: 4, radius: 0.6, onDeath: { spawn: [{ unit: "skeleton", n: 4 }] } });
   put("goblin-hut", { hp: 1180, lifetime: 30, spawnEvery: 2.2, radius: 0.8, onDeath: { spawn: [{ unit: "spear-goblin", n: 1 }] } });
-  put("collector", { hp: 1070, lifetime: 110, elixirEvery: 15, radius: 0.75 });
+  put("collector", { hp: 1070, lifetime: 70, elixirEvery: 8.5, radius: 0.75 });
 
   const C = SA.CARD;
   C.goblins.summons[0].n = 4;

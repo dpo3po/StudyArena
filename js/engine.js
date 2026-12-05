@@ -211,8 +211,12 @@
   };
 
   Match.prototype.validPlacement = function (side, cardId, x, y) {
-    const card = CARD[cardId];
+    let card = CARD[cardId];
     if (!card) return false;
+    if (card.id === "mirror") {
+      const prev = this.lastPlayed && this.lastPlayed[side];
+      if (prev && CARD[prev] && prev !== "mirror") card = CARD[prev];
+    }
     if (x < 0.4 || x > W - 0.4 || y < 0.4 || y > H - 0.4) return false;
     if (card.kind === "spell" || card.deployAnywhere) return true;
     if (!this.ownSide(side, x, y) && !this.inPocket(side, x, y)) return false;
@@ -332,6 +336,7 @@
       jumpMin: src.jumpMin || 0,
       jumpMax: src.jumpMax || 0,
       jumpCd: 0,
+      enrageAt: src.enrageAt || 0,
       cd: (src.hit || 1) * 0.45,
       swing: 0,
       hitPending: false,
@@ -475,6 +480,7 @@
 
   Match.prototype.canHit = function (att, vic) {
     if (!vic || vic.dead || vic.side === att.side) return false;
+    if (vic.hideIdle && vic.buried > 0.55) return false;
     if (vic.deploy > 0.05 && vic !== att) {
       /* deploy is targetable, matching live play */
     }
@@ -570,6 +576,7 @@
     let haste = 1;
     if (unit.slowT > 0) haste *= unit.slowPow || 0.65;
     if (unit.rageT > 0) haste *= 1.3;
+    if (unit.enrageAt && unit.hp <= unit.maxHp * unit.enrageAt) haste *= 1.6;
     if (unit.charge && unit.chargeDist > 2.6) haste *= 2.4 / Math.max(0.4, unit.spd);
     const step = unit.spd * haste * dt;
     const dx = tx - unit.x;
@@ -595,6 +602,7 @@
 
   Match.prototype.hurt = function (vic, amount, src, opt) {
     if (!vic || vic.dead || amount <= 0) return;
+    if (vic.hideIdle && vic.buried > 0.55) return;
     opt = opt || {};
     let dmg = amount;
     if (vic.towerKind && opt.crown != null) dmg = opt.crown;
@@ -783,8 +791,18 @@
     if (unit.stun) opts.stun = unit.stun;
     if (unit.slow) opts.slow = unit.slow;
     if (unit.kamikaze) {
-      this.damageArea(unit.side, unit.x, unit.y, unit.kamikaze.radius, unit.kamikaze.dmg, { freeze: unit.kamikaze.freeze, air: true });
-      this.fx.push({ kind: "freeze", x: unit.x, y: unit.y, t: 0, life: 0.4, radius: unit.kamikaze.radius });
+      const k = unit.kamikaze;
+      if (k.heal) {
+        for (let i = 0; i < this.units.length; i++) {
+          const f = this.units[i];
+          if (f.dead || f.side !== unit.side || f.building || f === unit) continue;
+          if (dist(unit, f) <= k.radius) f.hp = Math.min(f.maxHp, f.hp + k.heal);
+        }
+        this.fx.push({ kind: "rage", x: unit.x, y: unit.y, t: 0, life: 0.4, radius: k.radius });
+      } else {
+        this.damageArea(unit.side, unit.x, unit.y, k.radius, k.dmg, { freeze: k.freeze, stun: k.stun, air: true, buildingDmg: k.buildingDmg });
+        this.fx.push({ kind: k.stun ? "zap" : "freeze", x: unit.x, y: unit.y, t: 0, life: 0.4, radius: k.radius });
+      }
       unit.hp = 0;
       this.kill(unit);
       return;
@@ -999,6 +1017,7 @@
       unit.attacking = true;
       let haste = 1;
       if (unit.rageT > 0) haste *= 1.3;
+      if (unit.enrageAt && unit.hp <= unit.maxHp * unit.enrageAt) haste *= 1.6;
       if (unit.slowT > 0) haste *= unit.slowPow || 0.65;
       const period = unit.hit / haste;
       if (unit.swing <= 0) {
@@ -1188,6 +1207,7 @@
       const slowOpt = p.kind === "snowball" ? { slow: p.slow, slowPow: p.slowPow } : {};
       this.damageArea(p.side, p.x, p.y, p.splash, p.dmg, Object.assign({ air: true, crown: p.crown }, slowOpt));
       if (p.kind === "snowball") this.knockSnowball(p);
+      if (p.kind === "fireball") this.knockAlong(p, p.knock || 1.6);
       const burst = p.kind === "snowball" ? "snow" : "boom";
       this.fx.push({ kind: burst, x: p.x, y: p.y, t: 0, life: p.kind === "rocket" ? 0.7 : 0.5, radius: p.splash, rocket: p.kind === "rocket" });
       this.fx.push({ kind: "scorch", x: p.x, y: p.y, t: 0, life: 2.2, radius: p.splash, tint: p.kind });
@@ -1206,6 +1226,23 @@
     }
     this.fx.push({ kind: "impact", style: p.style || "arrow", x: p.x, y: p.y, t: 0, life: 0.28, radius: p.splash || 0.45 });
     if (p.splash) this.fx.push({ kind: "splashring", x: p.x, y: p.y, t: 0, life: 0.25, radius: p.splash });
+  };
+
+  Match.prototype.knockAlong = function (p, amount) {
+    const dx = (p.tx || p.x) - (p.ox || p.x);
+    const dy = (p.ty || p.y) - (p.oy || p.y);
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    for (let i = 0; i < this.units.length; i++) {
+      const u = this.units[i];
+      if (u.dead || u.side === p.side || u.building) continue;
+      if (dist(p, u) > (p.splash || 2) + (u.radius || 0) * 0.3) continue;
+      const push = amount * Math.min(1, 3 / (u.mass || 4));
+      u.kbx = (u.kbx || 0) + ux * push;
+      u.kby = (u.kby || 0) + uy * push;
+      u.chargeDist = 0;
+    }
   };
 
   Match.prototype.knockSnowball = function (p) {
@@ -1331,7 +1368,6 @@
         if (!o || o.dead || o.side === z.side) return;
         if (dist(z, o) <= z.radius + (o.radius || 0) * 0.25) {
           o.freeze = Math.max(o.freeze || 0, 0.25);
-          if (o.resetOnStun) { o.ramp = 0; o.cd = o.hit; }
         }
       };
       for (let i = 0; i < this.units.length; i++) touch(this.units[i]);
@@ -1345,13 +1381,8 @@
     if (z.kind === "rage") {
       for (let i = 0; i < this.units.length; i++) {
         const u = this.units[i];
-        if (u.dead || u.side !== z.side) continue;
+        if (u.dead || u.side !== z.side || u.building) continue;
         if (dist(z, u) <= z.radius) u.rageT = 0.3;
-      }
-      for (let i = 0; i < this.towers.length; i++) {
-        const t = this.towers[i];
-        if (t.dead || t.side !== z.side) continue;
-        if (dist(z, t) <= z.radius) t.rageT = 0.3;
       }
       return;
     }

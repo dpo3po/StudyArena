@@ -119,7 +119,7 @@
     troop("bats", "Ink Bats", 2, "common", [{ unit: "bat", n: 5 }], "A cloud of tiny flyers. Any splash removes them."),
     troop("mega-knight", "Slam Dean", 7, "legendary", [{ unit: "mega-knight", n: 1 }], "Slams on landing, then splashes every swing."),
 
-    { id: "fireball", name: "Comet Mark", cost: 4, rarity: "rare", kind: "spell", blurb: "A comet thrown from your tower. Medium blast on arrival.", spell: { type: "fireball", radius: 2.5, dmg: 688, crown: 159, speed: 14 } },
+    { id: "fireball", name: "Comet Mark", cost: 4, rarity: "rare", kind: "spell", blurb: "A comet thrown from your tower. The blast shoves troops along its path.", spell: { type: "fireball", radius: 2.5, dmg: 688, crown: 159, speed: 14, knock: 1.6 } },
     { id: "rocket", name: "Final Comet", cost: 6, rarity: "rare", kind: "spell", blurb: "A slow, heavy comet. Small radius, very high damage.", spell: { type: "rocket", radius: 2, dmg: 1484, crown: 342, speed: 8 } },
     { id: "void", name: "Blank Field", cost: 5, rarity: "epic", kind: "spell", blurb: "Three dark strikes. Fewer targets means more damage each.", spell: { type: "void", radius: 2.5, duration: 4, dmg1: 696, crown1: 97, dmg24: 307, crown24: 51, dmg5: 153, crown5: 35 } },
     { id: "snowball", name: "Bench Snowball", cost: 2, rarity: "common", kind: "spell", blurb: "Rolls in from your tower, knocks back, and slows for 3 seconds.", spell: { type: "snowball", radius: 2.5, dmg: 179, crown: 45, speed: 13, knock: 1.8, slow: 3, slowPow: 0.7 } },
@@ -147,7 +147,7 @@
     bld("inferno-tower", "Beam Spire", 5, "rare", "inferno", "A beam that grows until the lock breaks or the target is stunned."),
     bld("bomb-tower", "Splash Keep", 4, "rare", "bomb-tower", "Splash defense against ground swarms."),
     bld("tombstone", "Note Stone", 3, "rare", "tombstone", "Spawns notes, then spills more when it breaks."),
-    bld("goblin-hut", "Quill Hut", 5, "rare", "goblin-hut", "Sends a quill gremlin out on a timer."),
+    bld("goblin-hut", "Quill Hut", 4, "rare", "goblin-hut", "Sends a quill gremlin out on a timer."),
     bld("elixir-collector", "Focus Well", 6, "rare", "collector", "Pumps extra Focus. Protect it."),
     bld("cage", "Gremlin Cage", 4, "rare", "cage", "A decoy. When it breaks, a brawler climbs out."),
     bld("barb-hut", "Reader Hut", 6, "rare", "barb-hut", "Sends a reader out on a slow timer."),
