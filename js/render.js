@@ -182,7 +182,7 @@
     }
     const ground = s * 0.12;
     const crown = ground - tilesTall * s;
-    const rx = foot * s * (king ? 0.36 : 0.32);
+    const rx = foot * s * 0.5;
     const ry = rx * 0.36;
     const topW = rx * 2;
     const shaftW = topW;

@@ -88,10 +88,10 @@
     this.aiCd = 1.1;
     this._id = 1;
     this._recentQ = [];
-    this.placeTower("player", "king", 9, 28.6, 2);
+    this.placeTower("player", "king", 9, 30, 2);
     this.placeTower("player", "princess", 3.5, 23.5, 1.5);
     this.placeTower("player", "princess", 14.5, 23.5, 1.5);
-    this.placeTower("enemy", "king", 9, 3.4, 2);
+    this.placeTower("enemy", "king", 9, 2, 2);
     this.placeTower("enemy", "princess", 3.5, 8.5, 1.5);
     this.placeTower("enemy", "princess", 14.5, 8.5, 1.5);
     this.deal("player", this.playerDeck);
