@@ -355,6 +355,15 @@
       hook: !!src.hook,
       snare: src.snare || null,
       snareCd: src.snare ? 1 : 0,
+      rocket: src.rocket || null,
+      rocketCd: src.rocket ? src.rocket.every : 0,
+      enchant: src.enchant || 0,
+      enchantN: src.enchantN || 0,
+      enchantRange: src.enchantRange || 0,
+      panicAt: src.panicAt || 0,
+      parry: src.parry || 0,
+      parryCd: 0,
+      parryReady: !!src.parry,
       canCloak: !!src.canCloak,
       cloak: src.canCloak ? 1 : 0,
       cloakBack: 0,
@@ -637,7 +646,15 @@
 
   Match.prototype.hurt = function (vic, amount, src, opt) {
     if (!vic || vic.dead || amount <= 0) return;
+    if (vic.intangible > 0) return;
     if (vic.hideIdle && vic.buried > 0.55) return;
+    if (vic.parryReady && src && !opt.noReflect && !src.towerKind && !src.building && !src.flying && (src.range || 0) <= 2.2) {
+      vic.parryReady = false;
+      vic.parryCd = vic.parry;
+      this.hurt(src, amount * 2, null, { noReflect: true, stun: 0.3 });
+      this.fx.push({ kind: "slash", x: vic.x, y: vic.y, t: 0, life: 0.2 });
+      return;
+    }
     opt = opt || {};
     let dmg = amount;
     if (vic.towerKind && opt.crown != null) dmg = opt.crown;
@@ -828,6 +845,10 @@
       dmg = unit.dmg + (unit.dmgRamp - unit.dmg) * ramp;
     }
     if (target.towerKind && unit.crownDmg) dmg = unit.crownDmg;
+    if (unit.runeLeft > 0 && unit.runeBonus) {
+      unit.runeCount = (unit.runeCount || 0) + 1;
+      if (unit.runeCount % 3 === 0) dmg += unit.runeBonus;
+    }
     if (unit.charge && unit.chargeDist > 2.6) {
       dmg *= 2;
       unit.chargeDist = 0;
@@ -1061,6 +1082,55 @@
         for (let i = 0; i < unit.spawnN; i++) {
           this.spawnUnit(unit.side, unit.spawnId, unit.x + off[i][0], unit.y + (unit.side === "player" ? -0.8 : 0.8) + off[i][1], false);
         }
+      }
+    }
+    if (unit.parryCd > 0) {
+      unit.parryCd -= dt;
+      if (unit.parryCd <= 0) unit.parryReady = true;
+    }
+    if (unit.runeLeft > 0) unit.runeLeft -= dt;
+    if (unit.intangible > 0) unit.intangible -= dt;
+    if (unit.panicAt && !unit.panicked && unit.hp <= unit.maxHp * unit.panicAt) {
+      unit.panicked = true;
+      unit.targets = "buildings";
+      unit.projectile = "";
+      unit.range = 1.2;
+      unit.spd = 2.4;
+    }
+    if (unit.rocket) {
+      unit.rocketCd -= dt;
+      if (unit.rocketCd <= 0) {
+        let prey = null;
+        let preyD = unit.rocket.max;
+        const consider = (o) => {
+          if (!o || o.dead || o.side === unit.side) return;
+          if (o.building && !o.towerKind) return;
+          const d = dist(unit, o);
+          if (d >= unit.rocket.min && d < preyD) { preyD = d; prey = o; }
+        };
+        for (let i = 0; i < this.units.length; i++) consider(this.units[i]);
+        for (let i = 0; i < this.towers.length; i++) consider(this.towers[i]);
+        if (prey) {
+          unit.rocketCd = unit.rocket.every;
+          this.projectiles.push({
+            kind: "shot", side: unit.side, x: unit.x, y: unit.y - 0.3, tx: prey.x, ty: prey.y,
+            speed: 8, dmg: unit.rocket.dmg, splash: unit.rocket.splash || 1.5, homing: false,
+            alive: true, style: "bomb", air: true, from: unit.id,
+          });
+        }
+      }
+    }
+    if (unit.enchant) {
+      const pals = [];
+      for (let i = 0; i < this.units.length; i++) {
+        const f = this.units[i];
+        if (f.dead || f.side !== unit.side || f.building || f.id === unit.id) continue;
+        if (dist(unit, f) <= unit.enchantRange) pals.push(f);
+      }
+      pals.sort(function (a, b) { return dist(unit, a) - dist(unit, b); });
+      for (let i = 0; i < Math.min(unit.enchantN, pals.length); i++) {
+        pals[i].runeBonus = unit.enchant;
+        pals[i].runeLeft = 5;
       }
     }
     if (unit.snare) {

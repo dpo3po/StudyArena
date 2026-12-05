@@ -488,6 +488,13 @@
     ctx.restore();
   }
 
+  function bush(ctx, P) {
+    const w = Math.sin((P.flap || 0) * 2) * 1.5;
+    ellipse(ctx, -8, -6 + w, 10, 8, "#166534", 2);
+    ellipse(ctx, 8, -4 - w, 10, 8, "#15803d", 2);
+    ellipse(ctx, 0, -12, 12, 10, "#22c55e", 2.2);
+  }
+
   function glider(ctx, P) {
     const flap = Math.sin((P.flap || 0) * 8) * 6;
     ellipse(ctx, -16, -8 + flap, 14, 4, "#94a3b8", 2);
@@ -592,7 +599,10 @@
       ctx.scale(0.7, 0.7);
       human(ctx, { body: "armor", hat: "crown", weapon: dark ? "axe" : "lance", shield: dark, coat: dark ? "#111827" : C.cloth }, P, C);
       ctx.restore();
-    } else if (visual === "goblin") goblin(ctx, P, C, "sword");
+    } else if (visual === "bush") bush(ctx, P);
+    else if (visual === "goblin") goblin(ctx, P, C, "sword");
+    else if (visual === "goblin-machine") { goblin(ctx, P, C, "club"); ellipse(ctx, -8, 4, 4, 4, "#334155", 2); ellipse(ctx, 8, 4, 4, 4, "#334155", 2); }
+    else if (visual === "demolisher") goblin(ctx, P, C, "bomb");
     else if (visual === "spear-goblin") goblin(ctx, P, C, "spear");
     else if (visual === "dart-goblin") goblin(ctx, P, C, "pencil");
     else if (visual === "skeleton") skeleton(ctx, P, false);
