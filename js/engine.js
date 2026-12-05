@@ -378,12 +378,21 @@
       this.zones.push({ kind: "quake", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, buildingDmg: s.buildingDmg, crown: s.crown, slow: s.slow, slowPow: s.slowPow, t: 0, life: 3.1, pulses: s.pulses || 3, next: 0.15, fired: 0 });
       this.fx.push({ kind: "quake", x: x, y: y, t: 0, life: 3, radius: s.radius });
       this.shake = Math.max(this.shake, 5);
-    } else if (s.type === "log") {
+    } else if (s.type === "log" || s.type === "barrel") {
       const dir = side === "player" ? -1 : 1;
       this.projectiles.push({
-        kind: "log", side: side, x: x, y: y, dir: dir, speed: s.speed, left: 12, width: s.width,
-        dmg: s.dmg, crown: s.crown, knock: s.knock, hit: {}, alive: true, style: "log",
+        kind: "log", side: side, x: x, y: y, dir: dir, speed: s.speed, left: s.type === "barrel" ? 6.5 : 12, width: s.width,
+        dmg: s.dmg, crown: s.crown, knock: s.knock, hit: {}, alive: true, style: "log", spawn: s.spawn || "",
       });
+    } else if (s.type === "tornado") {
+      this.zones.push({ kind: "tornado", side: side, x: x, y: y, radius: s.radius, dmg: s.dmg, crown: s.crown, pull: s.pull, t: 0, life: s.duration, tick: 0.05 });
+      this.fx.push({ kind: "tornado", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "freeze") {
+      this.zones.push({ kind: "freeze", side: side, x: x, y: y, radius: s.radius, dmgLeft: s.dmg, crown: s.crown, t: 0, life: s.duration });
+      this.fx.push({ kind: "freeze", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "graveyard") {
+      this.zones.push({ kind: "graveyard", side: side, x: x, y: y, radius: s.radius, every: s.every, tick: 0.2, t: 0, life: s.duration });
+      this.fx.push({ kind: "grave", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
     }
   };
 
@@ -1012,7 +1021,10 @@
         }
       }
       this.fx.push({ kind: "logdust", x: p.x, y: p.y, t: 0, life: 0.25 });
-      if (p.left <= 0 || p.y < 0.2 || p.y > H - 0.2) p.alive = false;
+      if (p.left <= 0 || p.y < 0.2 || p.y > H - 0.2) {
+        p.alive = false;
+        if (p.spawn) this.spawnUnit(p.side, p.spawn, p.x, p.y, false);
+      }
       return;
     }
     let tx = p.tx;
@@ -1262,8 +1274,9 @@
       return;
     }
     if (z.kind === "tornado") {
-      if (!z.didDmg) {
-        z.didDmg = true;
+      z.tick = (z.tick == null ? 0.4 : z.tick) - dt;
+      if (z.tick <= 0) {
+        z.tick = 0.45;
         this.damageArea(z.side, z.x, z.y, z.radius, z.dmg, { air: true, crown: z.crown });
       }
       for (let i = 0; i < this.units.length; i++) {
@@ -1275,6 +1288,11 @@
         u.x += ((z.x - u.x) / d) * step;
         u.y += ((z.y - u.y) / d) * step;
         u.chargeDist = 0;
+      }
+      for (let i = 0; i < this.towers.length; i++) {
+        const t = this.towers[i];
+        if (t.dead || t.towerKind !== "king" || t.side === z.side) continue;
+        if (dist(z, t) <= z.radius + t.radius) this.wakeKing(t);
       }
     }
   };

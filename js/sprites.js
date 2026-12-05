@@ -668,6 +668,12 @@
       ctx.fillStyle = "#a16207";
       ctx.fillRect(-16, -5, 32, 10);
       ctx.strokeRect(-16, -5, 32, 10);
+    } else if (type === "tornado") {
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0.4, 4.2);
+      ctx.arc(0, 0, 13, 1, 5);
+      ctx.stroke();
     } else if (type === "freeze") {
       ctx.strokeStyle = "#7dd3fc";
       ctx.beginPath();

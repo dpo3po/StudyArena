@@ -125,6 +125,10 @@
     { id: "poison", name: "Ink Cloud", cost: 4, rarity: "epic", kind: "spell", blurb: "Ink ticks on everything in the puddle, buildings included.", spell: { type: "poison", radius: 3.5, dps: 75, crown: 18, duration: 8 } },
     { id: "quake", name: "Desk Quake", cost: 3, rarity: "rare", kind: "spell", blurb: "Three ground pulses. Buildings take extra. Troops slow.", spell: { type: "quake", radius: 3.5, dmg: 92, buildingDmg: 230, crown: 46, pulses: 3, slow: 3, slowPow: 0.5 } },
     { id: "log", name: "Rolling Ruler", cost: 2, rarity: "legendary", kind: "spell", blurb: "A ruler rolls down the lane, shoving ground troops.", spell: { type: "log", dmg: 290, crown: 48, knock: 1.5, width: 1.9, speed: 8 } },
+    { id: "barb-barrel", name: "Reader Tube", cost: 2, rarity: "epic", kind: "spell", blurb: "Rolls like the ruler, then a reader hops out.", spell: { type: "barrel", dmg: 212, crown: 42, knock: 1.2, width: 1.5, speed: 8, spawn: "barbarian" } },
+    { id: "tornado", name: "Study Draft", cost: 3, rarity: "epic", kind: "spell", blurb: "Pulls troops to the center. Ignores buildings. Can wake a king.", spell: { type: "tornado", radius: 5.5, dmg: 36, crown: 9, pull: 3, duration: 1.5 } },
+    { id: "freeze", name: "Quiet Bell", cost: 4, rarity: "epic", kind: "spell", blurb: "A short stop for troops and buildings. Charges stay charged.", spell: { type: "freeze", radius: 3, dmg: 95, crown: 40, duration: 4 } },
+    { id: "graveyard", name: "Scrap Yard", cost: 5, rarity: "legendary", kind: "spell", blurb: "Notes crawl out of the patch for several seconds.", spell: { type: "graveyard", radius: 4, duration: 9, every: 0.5 } },
 
     bld("cannon", "Courtyard Gun", 3, "common", "cannon", "Quick ground defense. Fades after 30 seconds."),
     bld("tesla", "Hidden Coil", 4, "common", "tesla", "Pops up to hit ground and air, then ducks when idle."),
@@ -173,6 +177,7 @@
     fireball: "Percents", rocket: "Big Multiply", void: "Reading", snowball: "Fractions",
     vines: "Ratios", zap: "Decimals", lightning: "Big Division",
     arrows: "Reading", poison: "Decimals", quake: "Measurement", log: "Arithmetic",
+    "barb-barrel": "Percents", tornado: "Reading", freeze: "Number Sense", graveyard: "Fractions",
     cannon: "Percents", tesla: "Decimals", mortar: "Ratios", "inferno-tower": "Big Division",
     "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement"
   };
