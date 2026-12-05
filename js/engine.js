@@ -271,7 +271,13 @@
     });
     const off = offsets(parts.length);
     for (let i = 0; i < parts.length; i++) {
-      this.spawnUnit(side, parts[i], x + off[i][0], y + off[i][1], true);
+      let px = x + off[i][0];
+      let py = y + off[i][1];
+      if (card.line && parts.length > 1) {
+        px = 1.4 + (15.2 / (parts.length - 1)) * i;
+        py = y;
+      }
+      this.spawnUnit(side, parts[i], px, py, true);
     }
   };
 
@@ -344,6 +350,8 @@
       ram: !!src.ram,
       chain: src.chain || 0,
       hex: !!src.hex,
+      healOnHit: src.healOnHit || 0,
+      reflect: src.reflect || 0,
       hook: !!src.hook,
       snare: src.snare || null,
       snareCd: src.snare ? 1 : 0,
@@ -633,6 +641,9 @@
     opt = opt || {};
     let dmg = amount;
     if (vic.towerKind && opt.crown != null) dmg = opt.crown;
+    if (vic.reflect && src && !opt.noReflect && !src.towerKind && !src.building) {
+      this.hurt(src, vic.reflect, null, { noReflect: true });
+    }
     if (vic.shield > 0) {
       const use = Math.min(vic.shield, dmg);
       vic.shield -= use;
@@ -713,7 +724,10 @@
         self.shake = Math.max(self.shake, od.bomb.dmg > 400 ? 9 : 5);
         self.emit("explode", {});
       }
-      if (od.spawn) {
+      if (od.hatch && unit.hatched) {
+        self.spawnUnit(unit.side, od.hatch, unit.x, unit.y, false);
+      }
+      if (od.spawn && !(od.hatch && !unit.hatched)) {
         od.spawn.forEach(function (s) {
           const off = offsets(s.n);
           for (let i = 0; i < s.n; i++) self.spawnUnit(unit.side, s.unit, unit.x + off[i][0], unit.y + off[i][1], false);
@@ -937,6 +951,13 @@
       this.emit("hit", { melee: !unit.projectile });
       if (unit.dmgRamp) unit.ramp += unit.hit;
       if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
+      if (unit.healOnHit) {
+        for (let i = 0; i < this.units.length; i++) {
+          const f = this.units[i];
+          if (f.dead || f.side !== unit.side || f.building || f === unit) continue;
+          if (dist(unit, f) <= 2.5) f.hp = Math.min(f.maxHp, f.hp + unit.healOnHit);
+        }
+      }
       if (unit.hook && !target.building && !target.towerKind && !target.flying) {
         const hx = unit.x - target.x;
         const hy = unit.y - target.y;
@@ -1026,6 +1047,7 @@
     if (unit.lifetime) {
       unit.lifeLeft -= dt;
       if (unit.lifeLeft <= 0) {
+        unit.hatched = true;
         unit.hp = 0;
         this.kill(unit);
         return;
