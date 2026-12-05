@@ -91,7 +91,7 @@
     this.placeTower("player", "king", 9, 30, 2);
     this.placeTower("player", "princess", 3.5, 23.5, 1.5);
     this.placeTower("player", "princess", 14.5, 23.5, 1.5);
-    this.placeTower("enemy", "king", 9, 2, 2);
+    this.placeTower("enemy", "king", 9, 5.6, 2);
     this.placeTower("enemy", "princess", 3.5, 8.5, 1.5);
     this.placeTower("enemy", "princess", 14.5, 8.5, 1.5);
     this.deal("player", this.playerDeck);
@@ -190,6 +190,17 @@
     return false;
   };
 
+  Match.prototype.behindKing = function (side, x, y) {
+    for (let i = 0; i < this.towers.length; i++) {
+      const t = this.towers[i];
+      if (t.towerKind !== "king" || t.side !== side || t.dead) continue;
+      if (Math.abs(x - t.x) > t.radius + 0.35) return false;
+      if (side === "player") return y > t.y - 0.3;
+      return y < t.y + 0.3;
+    }
+    return false;
+  };
+
   Match.prototype.blockedByTower = function (x, y) {
     for (let i = 0; i < this.towers.length; i++) {
       const t = this.towers[i];
@@ -205,6 +216,7 @@
     if (x < 0.4 || x > W - 0.4 || y < 0.4 || y > H - 0.4) return false;
     if (card.kind === "spell" || card.deployAnywhere) return true;
     if (!this.ownSide(side, x, y) && !this.inPocket(side, x, y)) return false;
+    if (this.behindKing(side, x, y)) return false;
     if (inRiver(x, y)) return false;
     if (this.blockedByTower(x, y)) return false;
     if (card.kind === "building") {
