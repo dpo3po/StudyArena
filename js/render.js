@@ -555,6 +555,23 @@
       ctx.beginPath();
       ctx.arc(x, y, (fx.radius || 2) * s * (0.4 + k), 0, Math.PI * 2);
       ctx.fill();
+    } else if (fx.kind === "slash") {
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, s * 0.35 * (0.4 + k), -0.8, 1.4);
+      ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(x, y, s * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (fx.kind === "splashring" || fx.kind === "impact") {
+      const rad = (fx.radius || 0.6) * s * (0.4 + k);
+      ctx.strokeStyle = fx.style === "ice" ? "#7dd3fc" : fx.style === "fire" ? "#fb923c" : fx.style === "boulder" ? "#cbd5e1" : "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (fx.kind === "dust") {
       ctx.fillStyle = "rgba(214,196,160,.8)";
       for (let i = 0; i < 6; i++) {
@@ -697,21 +714,85 @@
       ctx.lineTo(x + 3, y - 1);
       ctx.lineTo(x + 8, y - 8);
       ctx.stroke();
-    } else {
-      const ang = Math.atan2((p.ty || y) - p.y, (p.tx || x) - p.x);
+    } else if (p.style === "boulder") {
       ctx.translate(x, y);
-      ctx.rotate(ang);
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#94a3b8";
       ctx.beginPath();
-      ctx.moveTo(8, 0);
-      ctx.lineTo(-6, 3);
-      ctx.lineTo(-3, 0);
-      ctx.lineTo(-6, -3);
-      ctx.closePath();
+      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(-s * 0.12, -s * 0.12, s * 0.14, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#172033";
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
       ctx.stroke();
+    } else {
+      const ang = Math.atan2((p.ty || y) - p.y, (p.tx || x) - p.x);
+      const st = p.style || "arrow";
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      if (st === "bomb" || st === "shell") {
+        ctx.fillStyle = st === "shell" ? "#78716c" : "#1f2937";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(s * 0.1, -s * 0.1);
+        ctx.lineTo(s * 0.28, -s * 0.28);
+        ctx.stroke();
+      } else if (st === "fire") {
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(-s * 0.05, -s * 0.05, s * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st === "ice") {
+        ctx.fillStyle = "#7dd3fc";
+        ctx.beginPath();
+        ctx.moveTo(s * 0.28, 0);
+        ctx.lineTo(-s * 0.1, s * 0.1);
+        ctx.lineTo(-s * 0.02, 0);
+        ctx.lineTo(-s * 0.1, -s * 0.1);
+        ctx.closePath();
+        ctx.fill();
+      } else if (st === "zap" || st === "spark" || st === "beam") {
+        ctx.strokeStyle = st === "beam" ? "#fb7185" : "#fde68a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.3, s * 0.08);
+        ctx.lineTo(0, -s * 0.02);
+        ctx.lineTo(-s * 0.08, 0);
+        ctx.lineTo(s * 0.3, -s * 0.1);
+        ctx.stroke();
+      } else if (st === "bullet" || st === "dart" || st === "cannon") {
+        ctx.fillStyle = st === "cannon" ? "#57534e" : "#e2e8f0";
+        ctx.fillRect(-s * 0.16, -s * 0.05, s * 0.32, s * 0.1);
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(-s * 0.18, 0, s * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const flame = p.splash && st === "arrow";
+        ctx.fillStyle = flame ? "#fb923c" : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(s * 0.28, 0);
+        ctx.lineTo(-s * 0.16, s * 0.07);
+        ctx.lineTo(-s * 0.06, 0);
+        ctx.lineTo(-s * 0.16, -s * 0.07);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#172033";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
     }
     ctx.restore();
   };

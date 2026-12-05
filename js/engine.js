@@ -777,7 +777,17 @@
       this.kill(unit);
       return;
     }
-    if (unit.projectile === "beam" || (!unit.projectile && unit.range <= 2.2)) {
+      if (unit.projectile === "boulder") {
+        const bdx = target.x - unit.x;
+        const bdy = target.y - unit.y;
+        const bd = Math.hypot(bdx, bdy) || 1;
+        this.projectiles.push({
+          kind: "boulder", side: unit.side, x: unit.x, y: unit.y,
+          vx: bdx / bd, vy: bdy / bd, left: (unit.range || 5) + 1.2, speed: 6,
+          dmg: dmg, knock: unit.knock || 1.2, width: 0.55, hit: {}, alive: true, style: "boulder",
+        });
+        this.emit("shot", { style: "boulder" });
+      } else if (unit.projectile === "beam" || (!unit.projectile && unit.range <= 2.2)) {
       if (unit.splash && unit.splashSelf) {
         this.damageArea(unit.side, unit.x, unit.y, unit.splash, dmg, { air: unit.targets !== "ground" });
       } else if (unit.splash) {
@@ -811,6 +821,15 @@
           }
         }
         if (second) this.hurt(second, unit.dmg, unit, { stun: unit.stun });
+      }
+      this.fx.push({ kind: "slash", x: (unit.x + target.x) / 2, y: (unit.y + target.y) / 2, t: 0, life: 0.2 });
+      if (unit.splash) {
+        const sx = unit.splashSelf ? unit.x : target.x;
+        const sy = unit.splashSelf ? unit.y : target.y;
+        this.fx.push({ kind: "splashring", x: sx, y: sy, t: 0, life: 0.28, radius: unit.splash });
+      }
+      if (unit.projectile === "beam" || unit.stun) {
+        this.fx.push({ kind: "bolt", x: unit.x, y: unit.y - 0.2, x2: target.x, y2: target.y, t: 0, life: 0.18 });
       }
       this.emit("hit", { melee: !unit.projectile });
       if (unit.dmgRamp) unit.ramp += unit.hit;
@@ -1051,6 +1070,24 @@
 
   Match.prototype.stepProjectile = function (p, dt) {
     if (!p.alive) return;
+    if (p.kind === "boulder") {
+      p.x += p.vx * p.speed * dt;
+      p.y += p.vy * p.speed * dt;
+      p.left -= p.speed * dt;
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (u.dead || u.side === p.side || u.flying || u.building || p.hit[u.id]) continue;
+        if (dist(p, u) < p.width + (u.radius || 0.4)) {
+          p.hit[u.id] = 1;
+          this.hurt(u, p.dmg, null, {});
+          u.kbx = (u.kbx || 0) + p.vx * p.knock * Math.min(1, 2 / (u.mass || 4));
+          u.kby = (u.kby || 0) + p.vy * p.knock * Math.min(1, 2 / (u.mass || 4));
+          this.fx.push({ kind: "impact", style: "boulder", x: u.x, y: u.y, t: 0, life: 0.2, radius: 0.6 });
+        }
+      }
+      if (p.left <= 0) p.alive = false;
+      return;
+    }
     if (p.kind === "log") {
       p.y += p.dir * p.speed * dt;
       p.left -= p.speed * dt;
@@ -1137,9 +1174,8 @@
         target.y += (p.side === "player" ? -1 : 1) * p.knock * (3 / (target.mass || 3));
       }
     }
-    if (p.style === "spark" || p.style === "bomb" || p.style === "shell") {
-      this.fx.push({ kind: "boom", x: p.x, y: p.y, t: 0, life: 0.35, radius: p.splash || 0.6 });
-    }
+    this.fx.push({ kind: "impact", style: p.style || "arrow", x: p.x, y: p.y, t: 0, life: 0.28, radius: p.splash || 0.45 });
+    if (p.splash) this.fx.push({ kind: "splashring", x: p.x, y: p.y, t: 0, life: 0.25, radius: p.splash });
   };
 
   Match.prototype.knockSnowball = function (p) {
