@@ -247,6 +247,9 @@
     "archer-queen": { body: "cloth", hat: "crown", weapon: "pencil", hair: "#c084fc", coat: "#6b21a8", slim: 1 },
     "golden-knight": { body: "armor", hat: "crown", weapon: "sword", shield: 1, coat: "#f5c451" },
     "skeleton-king": { body: "bone", hat: "crown", weapon: "big", coat: "#1e3a8a" },
+    monk: { body: "robe", hat: "hood", weapon: "staff", coat: "#f59e0b" },
+    "little-prince": { body: "cloth", hat: "crown", weapon: "pencil", coat: "#38bdf8", slim: 1, hair: "#fde68a" },
+    "goblin-doctor": { body: "coat", hat: "spike", weapon: "zap", coat: "#16a34a", slim: 1 },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };

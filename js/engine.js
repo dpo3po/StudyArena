@@ -387,6 +387,9 @@
       souls: 0,
       goldDashes: 0,
       linkLeft: 0,
+      comboDmg: src.comboDmg || 0,
+      standRamp: !!src.standRamp,
+      stand: 0,
       canCloak: !!src.canCloak,
       cloak: src.canCloak ? 1 : 0,
       cloakBack: 0,
@@ -891,6 +894,19 @@
       dmg = unit.dmg + (unit.dmgRamp - unit.dmg) * ramp;
     }
     if (target.towerKind && unit.crownDmg) dmg = unit.crownDmg;
+    if (unit.comboDmg) {
+      unit.comboN = (unit.comboN || 0) + 1;
+      if (unit.comboN % 3 === 0) {
+        dmg = unit.comboDmg;
+        if (!target.flying && !target.building && !target.towerKind) {
+          const dx = target.x - unit.x;
+          const dy = target.y - unit.y;
+          const d = Math.hypot(dx, dy) || 1;
+          target.kbx = (target.kbx || 0) + (dx / d) * 1.2;
+          target.kby = (target.kby || 0) + (dy / d) * 1.2;
+        }
+      }
+    }
     if (unit.runeLeft > 0 && unit.runeBonus) {
       unit.runeCount = (unit.runeCount || 0) + 1;
       if (unit.runeCount % 3 === 0) dmg += unit.runeBonus;
@@ -1136,6 +1152,10 @@
     }
     if (unit.runeLeft > 0) unit.runeLeft -= dt;
     if (unit.intangible > 0) unit.intangible -= dt;
+    if (unit.standRamp) {
+      if (unit.attacking && !unit.moving) unit.stand = Math.min(1, (unit.stand || 0) + dt * 0.55);
+      else unit.stand = Math.max(0, (unit.stand || 0) - dt * 3);
+    }
     if (unit.abilityCd > 0) unit.abilityCd -= dt;
     if (unit.abilityLeft > 0) {
       unit.abilityLeft -= dt;
@@ -1341,6 +1361,7 @@
       let haste = 1;
       if (unit.rageT > 0) haste *= 1.3;
       if (unit.abilityHaste) haste *= unit.abilityHaste;
+      if (unit.standRamp) haste *= 1 + Math.min(1, unit.stand || 0) * 2;
       if (unit.enrageAt && unit.hp <= unit.maxHp * unit.enrageAt) haste *= 1.6;
       if (unit.slowT > 0) haste *= unit.slowPow || 0.65;
       const period = unit.hit / haste;
