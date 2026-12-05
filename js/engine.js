@@ -315,6 +315,7 @@
       hit: src.hit || 1,
       spd: src.spd || 0,
       range: src.range || 0,
+      projRange: src.projRange || 0,
       minRange: src.minRange || 0,
       sight: src.sight || 5.5,
       radius: src.radius || 0.4,
@@ -927,6 +928,7 @@
           if (f.dead || f.side !== unit.side || f.building || f === unit) continue;
           if (dist(unit, f) <= k.radius) f.hp = Math.min(f.maxHp, f.hp + k.heal);
         }
+        if (k.dmg) this.damageArea(unit.side, unit.x, unit.y, k.radius, k.dmg, { air: true });
         this.fx.push({ kind: "rage", x: unit.x, y: unit.y, t: 0, life: 0.4, radius: k.radius });
       } else {
         this.damageArea(unit.side, unit.x, unit.y, k.radius, k.dmg, { freeze: k.freeze, stun: k.stun, air: true, buildingDmg: k.buildingDmg });
@@ -952,7 +954,7 @@
         const ad = Math.hypot(adx, ady) || 1;
         this.projectiles.push({
           kind: "axe", side: unit.side, owner: unit.id, x: unit.x, y: unit.y,
-          vx: adx / ad, vy: ady / ad, left: 6.5, speed: 7, phase: "out", gone: 0,
+          vx: adx / ad, vy: ady / ad, left: unit.projRange || 6.5, speed: 7, phase: "out", gone: 0,
           dmg: dmg, knock: 0.7, width: 0.65, hit: {}, alive: true, style: "axe",
         });
         this.emit("shot", { style: "axe" });
@@ -962,7 +964,7 @@
         const ld = Math.hypot(ldx, ldy) || 1;
         this.projectiles.push({
           kind: "line", side: unit.side, x: unit.x, y: unit.y,
-          vx: ldx / ld, vy: ldy / ld, left: 7.5, speed: 12, gone: 0,
+          vx: ldx / ld, vy: ldy / ld, left: unit.projRange || 7.5, speed: 12, gone: 0,
           dmg: dmg, width: 0.4, hit: {}, alive: true, style: "line",
         });
         this.emit("shot", { style: "line" });

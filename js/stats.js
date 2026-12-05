@@ -65,6 +65,25 @@
   put("goblin-hut", { hp: 1180, lifetime: 30, spawnEvery: 2.2, radius: 0.8, onDeath: { spawn: [{ unit: "spear-goblin", n: 1 }] } });
   put("collector", { hp: 1070, lifetime: 70, elixirEvery: 8.5, radius: 0.75 });
 
+  /* This run's first fifteen troops, level 11 from crtool. Radius follows the
+     range class on that page: short 0.5, medium 0.6, long 0.75, small flyer 0.4.
+     crtool does not publish a separate hitbox column. */
+  put("fire-spirit", { hp: 215, dmg: 215, spd: VFAST, range: 2.5, targets: "both", radius: 0.4, mass: 1, kamikaze: { dmg: 215, radius: 2.5 } });
+  put("electro-spirit", { hp: 215, dmg: 99, spd: VFAST, range: 2.5, targets: "both", radius: 0.4, mass: 1, kamikaze: { dmg: 99, radius: 2.5, stun: 0.5 } });
+  put("heal-spirit", { hp: 215, spd: VFAST, range: 2.5, targets: "both", radius: 0.4, mass: 1, kamikaze: { heal: 400, dmg: 110, radius: 2.5 } });
+  put("berserker", { hp: 896, dmg: 102, hit: 0.6, spd: FAST, range: SHORT, radius: 0.5, mass: 4 });
+  put("wall-breaker", { hp: 330, dmg: 302, spd: VFAST, range: SHORT, targets: "buildings", radius: 0.45, mass: 2, kamikaze: { dmg: 302, radius: 1.5, buildingDmg: 302 } });
+  put("firecracker", { hp: 304, dmg: 320, hit: 3, spd: FAST, range: 6, splash: 1.2, radius: 0.4, mass: 2 });
+  put("flying-machine", { hp: 614, dmg: 179, hit: 1.1, spd: FAST, range: 6, radius: 0.45, mass: 3 });
+  put("hunter", { hp: 885, dmg: 840, hit: 2.2, spd: MED, range: 4, splash: 1.6, radius: 0.5, mass: 4 });
+  put("zappy", { hp: 529, dmg: 117, hit: 2.3, spd: MED, range: 4.5, stun: 0.5, radius: 0.4, mass: 2 });
+  put("executioner", { hp: 1280, dmg: 179, hit: 2.4, spd: MED, range: 4.5, projRange: 7, radius: 0.6, mass: 6 });
+  put("bandit", { hp: 906, dmg: 194, dashDmg: 389, hit: 1, spd: FAST, range: SHORT, dashMin: 3.5, dashMax: 6, radius: 0.5, mass: 3 });
+  put("battle-ram", { hp: 967, dmg: 286, hit: 1.4, spd: MED, range: SHORT, targets: "buildings", radius: 0.65, mass: 6 });
+  put("royal-ghost", { hp: 1152, dmg: 263, hit: 1.8, spd: FAST, range: MEDR, splash: 1.2, radius: 0.55, mass: 4 });
+  put("night-witch", { hp: 906, dmg: 314, hit: 1.3, spd: MED, range: LONG, radius: 0.5, mass: 4, spawnEvery: 5, spawnN: 2, onDeath: { spawn: [{ unit: "bat", n: 1 }] } });
+  put("inferno-dragon", { hp: 1295, dmg: 35, dmgRamp: 422, rampTime: 4, hit: 0.4, spd: MED, range: 3.5, radius: 0.55, mass: 4 });
+
   const C = SA.CARD;
   C.goblins.summons[0].n = 4;
   C["skeleton-army"].summons[0].n = 15;
