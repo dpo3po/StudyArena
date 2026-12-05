@@ -13,6 +13,8 @@
   sfx.setVolume((state.volume == null ? 70 : state.volume) / 100);
   let deckTopic = "all";
   let deckSort = false;
+  let deckQuery = "";
+  let deckCost = "all";
   let raf = 0;
   let last = 0;
   let pending = null;
@@ -177,9 +179,25 @@
     const cards = SA.CARDS.slice().filter(function (card) {
       if (kind !== "all" && card.kind !== kind) return false;
       if (deckTopic !== "all" && card.topic !== deckTopic) return false;
+      if (deckCost !== "all") {
+        const n = Number(deckCost);
+        if (n >= 9) { if (card.cost < 9) return false; }
+        else if (card.cost !== n) return false;
+      }
+      const q = deckQuery.trim().toLowerCase();
+      if (q) {
+        const hay = (card.name + " " + card.topic + " " + card.blurb).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
       return true;
     });
     if (deckSort) cards.sort(function (a, b) { return a.topic.localeCompare(b.topic) || a.name.localeCompare(b.name); });
+    if (!cards.length) {
+      const empty = document.createElement("p");
+      empty.className = "summary";
+      empty.textContent = "No cards match that search.";
+      grid.appendChild(empty);
+    }
     cards.forEach(function (card) {
       const b = document.createElement("button");
       b.type = "button";
@@ -941,6 +959,18 @@
       btn.classList.add("on");
       renderDeck();
     });
+  });
+  document.querySelectorAll("[data-cost]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-cost]").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      deckCost = btn.getAttribute("data-cost");
+      renderDeck();
+    });
+  });
+  $("card-search").addEventListener("input", function () {
+    deckQuery = $("card-search").value;
+    renderDeck();
   });
   $("sound-btn").addEventListener("click", function () {
     state.sound = !state.sound;

@@ -128,7 +128,7 @@ button.ghost, .bar button, .tiny, #q-cancel, #pad-clear {
   border-radius: 12px;
   padding: 10px 12px;
 }
-.diff, .filters { display: flex; gap: 8px; padding: 14px 16px 0; }
+.diff, .filters { display: flex; gap: 8px; padding: 14px 16px 0; flex-wrap: wrap; }
 .diff button, .filters button {
   flex: 1;
   background: #0c1b33;
@@ -237,6 +237,7 @@ button.ghost, .bar button, .tiny, #q-cancel, #pad-clear {
   padding: 1px 4px;
 }
 .grid { grid-template-columns: repeat(4, 1fr); overflow: visible; align-content: start; }
+.grid .summary { grid-column: 1 / -1; }
 .mini, .slot, .preset, .filters button, .hint-btn { touch-action: pan-y; }
 .summary { margin: 0; padding: 4px 14px 0; color: #f8fafc; font-size: 12px; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 0; }

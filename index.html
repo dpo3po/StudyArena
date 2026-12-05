@@ -63,12 +63,25 @@
       <p id="card-blurb" class="blurb">Tap a card to add it. Tap a filled slot to remove it. Eight cards, then save by going back.</p>
       <p id="topic-summary" class="summary">No cards yet.</p>
       <div id="presets" class="presets"></div>
+      <label class="rename search">Find <input id="card-search" placeholder="Name or topic" autocomplete="off" aria-label="Search cards"></label>
       <div class="filters">
         <button type="button" data-kind="all" class="on">All</button>
         <button type="button" data-kind="troop">Troops</button>
         <button type="button" data-kind="spell">Spells</button>
         <button type="button" data-kind="building">Buildings</button>
         <button type="button" id="sort-topic">Sort by topic</button>
+      </div>
+      <div id="cost-filters" class="filters">
+        <button type="button" data-cost="all" class="on">Any cost</button>
+        <button type="button" data-cost="1">1</button>
+        <button type="button" data-cost="2">2</button>
+        <button type="button" data-cost="3">3</button>
+        <button type="button" data-cost="4">4</button>
+        <button type="button" data-cost="5">5</button>
+        <button type="button" data-cost="6">6</button>
+        <button type="button" data-cost="7">7</button>
+        <button type="button" data-cost="8">8</button>
+        <button type="button" data-cost="9">9+</button>
       </div>
       <div id="topic-filters" class="filters"></div>
       <div id="card-grid" class="grid"></div>
