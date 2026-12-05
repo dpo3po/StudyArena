@@ -1370,10 +1370,10 @@
       }
       for (let i = 0; i < this.units.length; i++) {
         const u = this.units[i];
-        if (u.dead || u.building) continue;
+        if (u.dead || u.building || u.side === z.side) continue;
         const d = dist(z, u);
         if (d > z.radius || d < 0.08) continue;
-        const step = Math.min(z.pull * dt, d);
+        const step = Math.min((z.pull || 6) * dt, d);
         u.x += ((z.x - u.x) / d) * step;
         u.y += ((z.y - u.y) / d) * step;
         u.chargeDist = 0;

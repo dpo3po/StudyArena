@@ -431,7 +431,20 @@
         ctx.quadraticCurveTo(mx, my, fx.x2 * s, fx.y2 * s);
       } else ctx.arc(x, y, (fx.radius || 2) * s * (0.6 + k * 0.4), 0, Math.PI * 2);
       ctx.stroke();
-    } else if (fx.kind === "freeze" || fx.kind === "poison" || fx.kind === "rage" || fx.kind === "tornado" || fx.kind === "grave" || fx.kind === "arrows") {
+    } else if (fx.kind === "tornado") {
+      const rad = (fx.radius || 5.5) * s;
+      ctx.strokeStyle = "rgba(226,232,240,.9)";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(x, y, rad * (0.35 + i * 0.22), fx.t * 6 + i, fx.t * 6 + i + 2.2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(226,232,240,.18)";
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (fx.kind === "freeze" || fx.kind === "poison" || fx.kind === "rage" || fx.kind === "grave" || fx.kind === "arrows") {
       const col = { freeze: "#7dd3fc", poison: "#84cc16", rage: "#fb7185", tornado: "#e2e8f0", grave: "#d6d3d1", arrows: "#f8fafc" }[fx.kind];
       ctx.strokeStyle = col;
       ctx.lineWidth = 2;
