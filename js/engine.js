@@ -343,6 +343,10 @@
       dashCd: 0,
       ram: !!src.ram,
       chain: src.chain || 0,
+      hex: !!src.hex,
+      hook: !!src.hook,
+      snare: src.snare || null,
+      snareCd: src.snare ? 1 : 0,
       canCloak: !!src.canCloak,
       cloak: src.canCloak ? 1 : 0,
       cloakBack: 0,
@@ -690,7 +694,7 @@
       this.onTowerDown(vic);
       return;
     }
-    if (vic.curse && !vic.building) this.spawnUnit(vic.curse, "goblin", vic.x, vic.y, false);
+    if (vic.curse && !vic.building) this.spawnUnit(vic.curse, vic.curseUnit || "goblin", vic.x, vic.y, false);
     this.fx.push({ kind: "poof", x: vic.x, y: vic.y, t: 0, life: 0.45, scale: vic.scale || 1 });
     if (!vic.didDeath) {
       vic.didDeath = true;
@@ -718,6 +722,11 @@
       if (od.rage) {
         self.zones.push({ kind: "rage", side: unit.side, x: unit.x, y: unit.y, radius: od.rage.radius, t: 0, life: od.rage.duration });
         self.fx.push({ kind: "rage", x: unit.x, y: unit.y, t: 0, life: od.rage.duration, radius: od.rage.radius });
+      }
+      if (od.gift) {
+        const other = unit.side === "player" ? "enemy" : "player";
+        self.focus[other] = Math.min(SA.FOCUS_MAX, self.focus[other] + od.gift);
+        self.floaters.push({ text: "+" + od.gift, x: unit.x, y: unit.y - 0.6, t: 0, life: 0.7, good: true });
       }
       if (od.slow) {
         self.damageArea(unit.side, unit.x, unit.y, od.slow.radius, od.slow.dmg, { slow: od.slow.duration, air: true });
@@ -860,7 +869,7 @@
           dmg: dmg, width: 0.4, hit: {}, alive: true, style: "line",
         });
         this.emit("shot", { style: "line" });
-      } else if (unit.projectile === "beam" || unit.projectile === "chain" || (!unit.projectile && unit.range <= 2.2)) {
+      } else if (unit.projectile === "beam" || unit.projectile === "chain" || unit.hook || (!unit.projectile && unit.range <= 2.2)) {
       if (unit.splash && unit.splashSelf) {
         this.damageArea(unit.side, unit.x, unit.y, unit.splash, dmg, { air: unit.targets !== "ground" });
       } else if (unit.splash) {
@@ -928,6 +937,14 @@
       this.emit("hit", { melee: !unit.projectile });
       if (unit.dmgRamp) unit.ramp += unit.hit;
       if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
+      if (unit.hook && !target.building && !target.towerKind && !target.flying) {
+        const hx = unit.x - target.x;
+        const hy = unit.y - target.y;
+        const hd = Math.hypot(hx, hy) || 1;
+        target.x = clamp(unit.x - (hx / hd) * 1.1, 0.6, 17.4);
+        target.y = clamp(unit.y - (hy / hd) * 1.1, 0.6, 31.4);
+        this.fx.push({ kind: "bolt", x: unit.x, y: unit.y, x2: target.x, y2: target.y, t: 0, life: 0.25 });
+      }
       if (unit.ram && (target.building || target.towerKind)) {
         unit.hp = 0;
         this.kill(unit);
@@ -951,6 +968,7 @@
         slow: unit.slow || 0,
         knock: unit.knock || 0,
         air: unit.targets !== "ground",
+        hex: unit.hex ? unit.side : "",
         from: unit.id,
       });
       this.emit("shot", { style: unit.projectile });
@@ -1020,6 +1038,27 @@
         const off = offsets(unit.spawnN);
         for (let i = 0; i < unit.spawnN; i++) {
           this.spawnUnit(unit.side, unit.spawnId, unit.x + off[i][0], unit.y + (unit.side === "player" ? -0.8 : 0.8) + off[i][1], false);
+        }
+      }
+    }
+    if (unit.snare) {
+      unit.snareCd -= dt;
+      if (unit.snareCd <= 0) {
+        unit.snareCd = unit.snare.every || 2.2;
+        let prey = null;
+        let preyD = unit.snare.range || 5.5;
+        for (let i = 0; i < this.units.length; i++) {
+          const o = this.units[i];
+          if (o.dead || o.side === unit.side || o.building || o.flying) continue;
+          const d = dist(unit, o);
+          if (d < preyD) { preyD = d; prey = o; }
+        }
+        if (prey) {
+          this.projectiles.push({
+            kind: "shot", side: unit.side, x: unit.x, y: unit.y - 0.2, targetId: prey.id,
+            tx: prey.x, ty: prey.y, speed: 14, dmg: unit.snare.dmg || 70, splash: 0,
+            homing: true, alive: true, style: "ice", slow: unit.snare.slow || 2.5, air: false, from: unit.id,
+          });
         }
       }
     }
@@ -1368,8 +1407,19 @@
     const target = p.targetId ? this.findById(p.targetId) : null;
     if (p.splash) {
       this.damageArea(p.side, p.x, p.y, p.splash, p.dmg, { air: p.air, stun: p.stun, slow: p.slow });
+      if (p.hex) {
+        for (let i = 0; i < this.units.length; i++) {
+          const u = this.units[i];
+          if (u.dead || u.side === p.side || u.building) continue;
+          if (dist(p, u) <= p.splash) { u.curse = p.hex; u.curseUnit = "hog"; }
+        }
+      }
     } else if (target && !target.dead) {
       this.hurt(target, p.dmg, null, { stun: p.stun, slow: p.slow });
+      if (p.hex && !target.building && !target.towerKind) {
+        target.curse = p.hex;
+        target.curseUnit = "hog";
+      }
       if (p.knock && !target.flying && !target.building && !target.towerKind) {
         target.y += (p.side === "player" ? -1 : 1) * p.knock * (3 / (target.mass || 3));
       }

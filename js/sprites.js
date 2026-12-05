@@ -236,6 +236,9 @@
     "night-witch": { body: "robe", hat: "point", weapon: "staff", coat: "#1e1b4b", skin: "#b6d98a" },
     "royal-ghost": { body: "bone", hat: "hood", weapon: "sword", coat: "#312e81" },
     "magic-archer": { body: "cloth", hat: "hood", weapon: "pencil", coat: "#be185d", slim: 1, hair: "#f9a8d4" },
+    "mother-witch": { body: "robe", hat: "point", weapon: "staff", coat: "#9d174d", skin: "#b6d98a" },
+    fisherman: { body: "cloth", hat: "cap", weapon: "spear", coat: "#0f766e", beard: 1 },
+    "cannon-cart": { body: "cloth", hat: "cap", weapon: "cannon", coat: "#57534e" },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
@@ -578,9 +581,10 @@
       ctx.scale(0.72, 0.72);
       human(ctx, { body: "cloth", hat: "cap", weapon: "club", coat: C.cloth }, P, C);
       ctx.restore();
-    } else if (visual === "prince" || visual === "dark-prince") {
+    } else if (visual === "prince" || visual === "dark-prince" || visual === "ram-rider") {
       const dark = visual === "dark-prince";
-      mount(ctx, "horse", P, dark ? { deep: "#111827", cloth: "#111827" } : C);
+      const rider = visual === "ram-rider";
+      mount(ctx, rider ? "boar" : "horse", P, dark ? { deep: "#111827", cloth: "#111827" } : C);
       ctx.save();
       ctx.translate(0, -24);
       ctx.scale(0.7, 0.7);
@@ -597,7 +601,7 @@
     else if (visual === "baby-dragon" || visual === "inferno-dragon" || visual === "electro-dragon") dragon(ctx, P);
     else if (visual === "balloon") balloon(ctx);
     else if (visual === "flying-machine") glider(ctx, P);
-    else if (visual === "golem") golem(ctx, false, false);
+    else if (visual === "golem" || visual === "elixir-golem") golem(ctx, false, false);
     else if (visual === "golemite") golem(ctx, true, false);
     else if (visual === "ice-golem") golem(ctx, false, true);
     else if (visual === "lava-hound") hound(ctx, false);
