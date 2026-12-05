@@ -965,6 +965,35 @@
     }
     for (let i = 0; i < match.units.length; i++) {
       const u = match.units[i];
+      if (u.dead || u.beamX == null || u.projectile !== "beam") continue;
+      const ramp = Math.max(0, Math.min(1, (u.ramp || 0) / (u.rampTime || 4)));
+      const x1 = u.x * s;
+      const y1 = u.y * s - s * 0.9;
+      const x2 = u.beamX * s;
+      const y2 = u.beamY * s;
+      const w = 1.6 + ramp * 10;
+      ctx.save();
+      ctx.strokeStyle = "rgba(251,113,133," + (0.25 + ramp * 0.55) + ")";
+      ctx.lineWidth = w + 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.strokeStyle = ramp > 0.65 ? "#fff7ed" : "#fb7185";
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(254,226,226," + (0.45 + ramp * 0.5) + ")";
+      ctx.beginPath();
+      ctx.arc(x2, y2, 5 + ramp * 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (let i = 0; i < match.units.length; i++) {
+      const u = match.units[i];
       if (!u.rooted || u.dead) continue;
       ctx.strokeStyle = "#15803d";
       ctx.lineWidth = 3;

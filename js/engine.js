@@ -955,7 +955,11 @@
       const alt = this.goalTower(unit);
       if (alt && dist(unit, alt) >= unit.minRange) target = alt;
     }
-    unit.targetId = target ? target.id : 0;
+    const nextId = target ? target.id : 0;
+    if (unit.dmgRamp && nextId !== unit.targetId) unit.ramp = 0;
+    unit.targetId = nextId;
+    unit.beamX = null;
+    unit.beamY = null;
     if (unit.hideIdle) unit.buried = target ? Math.max(0, unit.buried - dt * 3) : Math.min(1, unit.buried + dt * 2);
     if (!target) {
       unit.moving = false;
@@ -1014,7 +1018,10 @@
         }
         if (unit.swing < 0) unit.swing = 0;
       }
-      if (target.id !== unit.targetId) unit.ramp = 0;
+      if (unit.projectile === "beam") {
+        unit.beamX = target.x;
+        unit.beamY = target.y;
+      }
     } else {
       unit.attacking = false;
       unit.swing = 0;
