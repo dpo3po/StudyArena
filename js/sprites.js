@@ -232,6 +232,9 @@
     hunter: { body: "coat", hat: "hood", weapon: "musket", coat: "#3f6212" },
     executioner: { body: "robe", hat: "hood", weapon: "axe", coat: "#7f1d1d" },
     zappy: { body: "cloth", hat: "spike", weapon: "zap", coat: "#facc15", slim: 1 },
+    bandit: { body: "cloth", hat: "hood", weapon: "sword", coat: "#4c1d95", slim: 1 },
+    "night-witch": { body: "robe", hat: "point", weapon: "staff", coat: "#1e1b4b", skin: "#b6d98a" },
+    "royal-ghost": { body: "bone", hat: "hood", weapon: "sword", coat: "#312e81" },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
@@ -567,7 +570,7 @@
     ctx.save();
     if (src.flash > 0) ctx.filter = "brightness(" + (1.35 + src.flash * 3).toFixed(2) + ")";
     ctx.translate((P.yaw || 0) * 4 + (P.lunge || 0) * 0.15, P.bob);
-    if (visual === "hog") {
+    if (visual === "hog" || visual === "battle-ram") {
       mount(ctx, "boar", P, C);
       ctx.save();
       ctx.translate(0, -22);
@@ -590,7 +593,7 @@
     else if (visual === "minion") minion(ctx, P, false);
     else if (visual === "mega-minion") minion(ctx, P, true);
     else if (visual === "bat") bat(ctx, P);
-    else if (visual === "baby-dragon") dragon(ctx, P);
+    else if (visual === "baby-dragon" || visual === "inferno-dragon") dragon(ctx, P);
     else if (visual === "balloon") balloon(ctx);
     else if (visual === "flying-machine") glider(ctx, P);
     else if (visual === "golem") golem(ctx, false, false);

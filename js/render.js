@@ -449,6 +449,7 @@
     const jx = u.jiggle > 0 ? Math.sin((u.jiggle || 0) * 60) * s * 0.2 : 0;
     const drop = (1 - ease) * diameter * s * 1.15;
     ctx.save();
+    if (u.canCloak && u.cloak > 0.5) ctx.globalAlpha = 0.22;
     ctx.fillStyle = "rgba(0,0,0,.3)";
     ctx.beginPath();
     ctx.ellipse(px + s * 0.08, ground + s * 0.16, diameter * s * 0.7 * ease, diameter * s * 0.24 * ease, 0, 0, Math.PI * 2);

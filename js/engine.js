@@ -337,6 +337,14 @@
       jumpMax: src.jumpMax || 0,
       jumpCd: 0,
       enrageAt: src.enrageAt || 0,
+      dashDmg: src.dashDmg || 0,
+      dashMin: src.dashMin || 0,
+      dashMax: src.dashMax || 0,
+      dashCd: 0,
+      ram: !!src.ram,
+      canCloak: !!src.canCloak,
+      cloak: src.canCloak ? 1 : 0,
+      cloakBack: 0,
       cd: (src.hit || 1) * 0.45,
       swing: 0,
       hitPending: false,
@@ -481,6 +489,7 @@
   Match.prototype.canHit = function (att, vic) {
     if (!vic || vic.dead || vic.side === att.side) return false;
     if (vic.hideIdle && vic.buried > 0.55) return false;
+    if (vic.canCloak && vic.cloak > 0.5) return false;
     if (vic.deploy > 0.05 && vic !== att) {
       /* deploy is targetable, matching live play */
     }
@@ -886,6 +895,11 @@
       }
       this.emit("hit", { melee: !unit.projectile });
       if (unit.dmgRamp) unit.ramp += unit.hit;
+      if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
+      if (unit.ram && (target.building || target.towerKind)) {
+        unit.hp = 0;
+        this.kill(unit);
+      }
     } else {
       this.projectiles.push({
         kind: "shot",
@@ -940,6 +954,12 @@
     if (unit.slowT <= 0) unit.slowPow = 1;
     unit.rageT = Math.max(0, unit.rageT - dt);
     if (unit.jumpCd > 0) unit.jumpCd -= dt;
+    if (unit.dashCd > 0) unit.dashCd -= dt;
+    if (unit.canCloak && unit.cloakBack > 0) {
+      unit.cloakBack -= dt;
+      unit.cloak = 0;
+      if (unit.cloakBack <= 0) unit.cloak = 1;
+    }
     if (unit.deploy > 0) {
       unit.deploy -= dt;
       if (unit.deploy <= 0) {
@@ -1027,6 +1047,18 @@
         this.fx.push({ kind: "slam", x: unit.x, y: unit.y, t: 0, life: 0.35, radius: 1.6 });
         this.shake = Math.max(this.shake, 5);
         unit.jumpCd = 3.2;
+      }
+    }
+    if (unit.dashDmg && unit.dashCd <= 0 && !unit.building && target && !target.towerKind) {
+      const jd = dist(unit, target);
+      if (jd >= unit.dashMin && jd <= unit.dashMax) {
+        const dir = unit.side === "player" ? 1 : -1;
+        unit.x = clamp(target.x, 0.6, 17.4);
+        unit.y = clamp(target.y + dir * 0.6, 0.6, 31.4);
+        this.hurt(target, unit.dashDmg, unit, {});
+        this.fx.push({ kind: "slash", x: target.x, y: target.y, t: 0, life: 0.22 });
+        unit.dashCd = 4;
+        if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }
       }
     }
     const ranged = this.inAttackRange(unit, target);
