@@ -84,6 +84,26 @@
   put("night-witch", { hp: 906, dmg: 314, hit: 1.3, spd: MED, range: LONG, radius: 0.5, mass: 4, spawnEvery: 5, spawnN: 2, onDeath: { spawn: [{ unit: "bat", n: 1 }] } });
   put("inferno-dragon", { hp: 1295, dmg: 35, dmgRamp: 422, rampTime: 4, hit: 0.4, spd: MED, range: 3.5, radius: 0.55, mass: 4 });
 
+  /* The other fifteen from this run, same level-11 crtool pass. */
+  put("magic-archer", { hp: 529, dmg: 135, hit: 1.1, spd: MED, range: 7, projRange: 11, radius: 0.4, mass: 3 });
+  put("electro-dragon", { hp: 1049, dmg: 192, hit: 2.1, spd: MED, range: 3.5, stun: 0.5, chain: 3, radius: 0.55, mass: 4 });
+  put("skel-dragon", { hp: 560, dmg: 151, hit: 2, spd: FAST, range: 3.5, splash: 1.2, radius: 0.45, mass: 3 });
+  put("goblin-giant", { hp: 3110, dmg: 176, hit: 1.5, spd: MED, range: MEDR, targets: "buildings", radius: 0.9, mass: 12, onDeath: { spawn: [{ unit: "spear-goblin", n: 2 }] } });
+  put("royal-hog", { hp: 837, dmg: 74, hit: 1.2, spd: VFAST, range: SHORT, targets: "buildings", radius: 0.5, mass: 4 });
+  put("mother-witch", { hp: 529, dmg: 133, hit: 1, spd: MED, range: 5.5, splash: 1.3, radius: 0.45, mass: 4 });
+  put("fisherman", { hp: 870, dmg: 194, hit: 1.3, spd: MED, range: 7, radius: 0.55, mass: 5 });
+  put("ram-rider", { hp: 1766, dmg: 271, hit: 1.7, spd: MED, range: SHORT, targets: "buildings", radius: 0.6, mass: 6, snare: { dmg: 104, slow: 2, range: 5.5, every: 1.1 } });
+  put("cannon-cart", { hp: 1809, dmg: 202, hit: 0.9, spd: MED, range: 5.5, radius: 0.6, mass: 5 });
+  put("elixir-golem", { hp: 1569, dmg: 253, hit: 1.1, spd: SLOW, range: SHORT, targets: "buildings", radius: 0.75, mass: 10, onDeath: { spawn: [{ unit: "elixir-blob", n: 2 }] } });
+  put("elixir-blob", { hp: 762, dmg: 128, hit: 1.1, spd: MED, range: SHORT, targets: "buildings", radius: 0.5, mass: 6, onDeath: { gift: 1, spawn: [{ unit: "elixir-mite", n: 2 }] } });
+  put("elixir-mite", { hp: 360, dmg: 64, hit: 1.1, spd: FAST, range: SHORT, targets: "buildings", radius: 0.35, mass: 2, onDeath: { gift: 1 } });
+  put("skeleton-barrel", { hp: 532, spd: FAST, range: SHORT, targets: "buildings", radius: 0.5, mass: 3, kamikaze: { dmg: 163, radius: 1.2 }, onDeath: { spawn: [{ unit: "skeleton", n: 7 }] } });
+  put("battle-healer", { hp: 1920, dmg: 268, hit: 2, spd: MED, range: LONG, radius: 0.6, mass: 5, healOnHit: 100 });
+  put("royal-recruit", { hp: 547, shield: 240, dmg: 133, hit: 1.3, spd: MED, range: LONG, radius: 0.45, mass: 3 });
+  put("electro-giant", { hp: 3952, dmg: 184, hit: 1.8, spd: SLOW, range: MEDR, targets: "buildings", reflect: 192, radius: 1, mass: 14 });
+  put("phoenix", { hp: 1052, dmg: 217, hit: 1, spd: MED, range: LONG, radius: 0.5, mass: 4 });
+  put("phoenix-egg", { hp: 317, lifetime: 3.8, radius: 0.4, mass: 4 });
+
   const C = SA.CARD;
   C.goblins.summons[0].n = 4;
   C["skeleton-army"].summons[0].n = 15;
