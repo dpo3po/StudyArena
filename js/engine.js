@@ -830,6 +830,16 @@
           dmg: dmg, knock: unit.knock || 2.2, width: 0.7, hit: {}, alive: true, style: "boulder",
         });
         this.emit("shot", { style: "boulder" });
+      } else if (unit.projectile === "axe") {
+        const adx = target.x - unit.x;
+        const ady = target.y - unit.y;
+        const ad = Math.hypot(adx, ady) || 1;
+        this.projectiles.push({
+          kind: "axe", side: unit.side, owner: unit.id, x: unit.x, y: unit.y,
+          vx: adx / ad, vy: ady / ad, left: 6.5, speed: 7, phase: "out", gone: 0,
+          dmg: dmg, knock: 0.7, width: 0.65, hit: {}, alive: true, style: "axe",
+        });
+        this.emit("shot", { style: "axe" });
       } else if (unit.projectile === "beam" || (!unit.projectile && unit.range <= 2.2)) {
       if (unit.splash && unit.splashSelf) {
         this.damageArea(unit.side, unit.x, unit.y, unit.splash, dmg, { air: unit.targets !== "ground" });
@@ -1157,6 +1167,41 @@
         }
       }
       if (p.left <= 0) p.alive = false;
+      return;
+    }
+    if (p.kind === "axe") {
+      if (p.phase === "back") {
+        const owner = this.findById(p.owner);
+        if (!owner || owner.dead) { p.alive = false; return; }
+        const dx = owner.x - p.x;
+        const dy = owner.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 0.5) { p.alive = false; return; }
+        p.vx = dx / d;
+        p.vy = dy / d;
+      }
+      p.x += p.vx * p.speed * dt;
+      p.y += p.vy * p.speed * dt;
+      p.gone = (p.gone || 0) + p.speed * dt;
+      p.left -= p.speed * dt;
+      const pierce = (o) => {
+        if (!o || o.dead || o.side === p.side || p.hit[o.id]) return;
+        if (o.building && !o.towerKind) return;
+        if (dist(p, o) < p.width + (o.radius || 0.4)) {
+          p.hit[o.id] = 1;
+          this.hurt(o, p.dmg, null, {});
+          if (!o.towerKind) {
+            o.kbx = (o.kbx || 0) + p.vx * p.knock;
+            o.kby = (o.kby || 0) + p.vy * p.knock;
+          }
+        }
+      };
+      for (let i = 0; i < this.units.length; i++) pierce(this.units[i]);
+      for (let i = 0; i < this.towers.length; i++) pierce(this.towers[i]);
+      if (p.phase === "out" && (p.left <= 0 || p.x < 0.3 || p.x > 17.7 || p.y < 0.3 || p.y > 31.7)) {
+        p.phase = "back";
+        p.hit = {};
+      }
       return;
     }
     if (p.kind === "log") {

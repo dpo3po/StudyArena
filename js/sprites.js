@@ -228,6 +228,10 @@
     pekka: { body: "armor", hat: "visor", weapon: "big", bulk: 1.35, coat: "#111827" },
     "mega-knight": { body: "armor", hat: "helm", weapon: "fist", bulk: 1.4, coat: "#3b2f63" },
     guard: { body: "bone", hat: "none", weapon: "spear", shield: 1 },
+    firecracker: { body: "dress", hat: "hood", weapon: "fire", hair: "#fb7185", coat: "#9f1239", slim: 1 },
+    hunter: { body: "coat", hat: "hood", weapon: "musket", coat: "#3f6212" },
+    executioner: { body: "robe", hat: "hood", weapon: "axe", coat: "#7f1d1d" },
+    zappy: { body: "cloth", hat: "spike", weapon: "zap", coat: "#facc15", slim: 1 },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
@@ -475,6 +479,14 @@
     ctx.restore();
   }
 
+  function glider(ctx, P) {
+    const flap = Math.sin((P.flap || 0) * 8) * 6;
+    ellipse(ctx, -16, -8 + flap, 14, 4, "#94a3b8", 2);
+    ellipse(ctx, 16, -8 - flap, 14, 4, "#94a3b8", 2);
+    ellipse(ctx, 0, -4, 10, 8, "#334155", 2.2);
+    ellipse(ctx, 8, -8, 5, 4, "#fde68a", 2);
+  }
+
   function spirit(ctx, P, body, head) {
     const b = Math.sin((P.flap || 0) * 2) * 2;
     ellipse(ctx, 0, b - 10, 8, 11, body || "#e0f2fe", 2.2);
@@ -580,6 +592,7 @@
     else if (visual === "bat") bat(ctx, P);
     else if (visual === "baby-dragon") dragon(ctx, P);
     else if (visual === "balloon") balloon(ctx);
+    else if (visual === "flying-machine") glider(ctx, P);
     else if (visual === "golem") golem(ctx, false, false);
     else if (visual === "golemite") golem(ctx, true, false);
     else if (visual === "ice-golem") golem(ctx, false, true);

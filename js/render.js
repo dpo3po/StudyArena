@@ -732,7 +732,23 @@
     const x = p.x * s;
     const y = p.y * s;
     ctx.save();
-    if (p.kind === "log" || p.style === "log") {
+    if (p.kind === "axe") {
+      ctx.translate(x, y);
+      ctx.rotate((p.gone || 0) * 9);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.4, 0);
+      ctx.lineTo(s * 0.4, 0);
+      ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(-s * 0.38, 0, s * 0.16, 0, Math.PI * 2);
+      ctx.arc(s * 0.38, 0, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#172033";
+      ctx.stroke();
+    } else if (p.kind === "log" || p.style === "log") {
       const barrel = !!p.spawn;
       const spin = (p.gone || 0) * (barrel ? 3.2 : 2.4);
       ctx.translate(x, y);
