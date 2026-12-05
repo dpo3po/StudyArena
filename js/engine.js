@@ -239,6 +239,15 @@
     if (this.over || this.phase === "countdown" || this.phase === "tiebreak") return { ok: false, reason: "time" };
     let played = card;
     let pay = card.cost;
+    if (card.alt) {
+      const picked = this.useAlt && this.useAlt[side];
+      const affordAir = this.focus[side] + 1e-4 >= card.cost;
+      const ground = !!picked || (side === "enemy" && (!affordAir || Math.random() < 0.4));
+      if (ground && this.focus[side] + 1e-4 >= card.alt.cost) {
+        pay = card.alt.cost;
+        played = Object.assign({}, card, { cost: pay, summons: [{ unit: card.alt.unit, n: 1 }] });
+      }
+    }
     if (card.id === "mirror") {
       const prev = this.lastPlayed && this.lastPlayed[side];
       if (!prev || !CARD[prev] || prev === "mirror") return { ok: false, reason: "mirror" };
@@ -347,6 +356,7 @@
       dashMin: src.dashMin || 0,
       dashMax: src.dashMax || 0,
       dashCd: 0,
+      dashSafe: !!src.dashSafe,
       ram: !!src.ram,
       chain: src.chain || 0,
       hex: !!src.hex,
@@ -1219,6 +1229,7 @@
         unit.x = clamp(target.x, 0.6, 17.4);
         unit.y = clamp(target.y + dir * 0.6, 0.6, 31.4);
         this.hurt(target, unit.dashDmg, unit, {});
+        if (unit.dashSafe) unit.intangible = 0.35;
         this.fx.push({ kind: "slash", x: target.x, y: target.y, t: 0, life: 0.22 });
         unit.dashCd = 4;
         if (unit.canCloak) { unit.cloak = 0; unit.cloakBack = 1.5; }

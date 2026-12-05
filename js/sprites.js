@@ -241,6 +241,9 @@
     "cannon-cart": { body: "cloth", hat: "cap", weapon: "cannon", coat: "#57534e" },
     "battle-healer": { body: "dress", hat: "hood", weapon: "staff", coat: "#86efac", hair: "#f6e7a8" },
     "electro-giant": { body: "cloth", hat: "none", weapon: "club", bulk: 1.35, beard: 1, coat: "#facc15", hair: "#8a5a32" },
+    "spirit-ground": { body: "robe", hat: "point", weapon: "staff", coat: "#7c3aed", hair: "#e9d5ff" },
+    "boss-bandit": { body: "cloth", hat: "hood", weapon: "sword", coat: "#7f1d1d", bulk: 1.15 },
+    ronin: { body: "cloth", hat: "hood", weapon: "big", coat: "#1e293b", hair: "#e2e8f0" },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
@@ -610,7 +613,7 @@
     else if (visual === "minion") minion(ctx, P, false);
     else if (visual === "mega-minion") minion(ctx, P, true);
     else if (visual === "bat") bat(ctx, P);
-    else if (visual === "baby-dragon" || visual === "inferno-dragon" || visual === "electro-dragon" || visual === "phoenix") dragon(ctx, P);
+    else if (visual === "baby-dragon" || visual === "inferno-dragon" || visual === "electro-dragon" || visual === "phoenix" || visual === "spirit-dragon") dragon(ctx, P);
     else if (visual === "balloon") balloon(ctx);
     else if (visual === "flying-machine") glider(ctx, P);
     else if (visual === "golem" || visual === "elixir-golem") golem(ctx, false, false);

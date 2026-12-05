@@ -79,6 +79,10 @@
     "goblin-machine": { visual: "goblin-machine", hp: 2265, dmg: 232, hit: 1.2, spd: MED, range: 1.2, sight: 6, radius: 0.7, mass: 8, targets: "ground", scale: 1.7, rocket: { dmg: 304, every: 4, min: 2.5, max: 5, splash: 1.5 } },
     demolisher: { visual: "demolisher", hp: 1300, dmg: 186, hit: 1.1, spd: MED, range: 5, sight: 6, radius: 0.55, mass: 5, targets: "ground", projectile: "bomb", splash: 1.5, scale: 1.45, panicAt: 0.5, onDeath: { bomb: { dmg: 186, radius: 1.8 } } },
     "rune-giant": { visual: "giant", hp: 2816, dmg: 153, hit: 1.5, spd: MED, range: 1.2, sight: 6.5, radius: 0.9, mass: 12, targets: "buildings", scale: 2.15, enchant: 220, enchantN: 2, enchantRange: 7 },
+    "spirit-air": { visual: "spirit-dragon", hp: 1121, dmg: 320, hit: 1.4, spd: MED, range: 5, sight: 5.5, radius: 0.55, mass: 5, targets: "both", flying: true, projectile: "arrow", scale: 1.7 },
+    "spirit-ground": { visual: "spirit-ground", hp: 1121, dmg: 320, hit: 1.2, spd: FAST, range: 1.2, sight: 5.5, radius: 0.48, mass: 5, targets: "ground", scale: 1.45 },
+    "boss-bandit": { visual: "boss-bandit", hp: 2624, dmg: 245, hit: 1.1, spd: FAST, range: 0.8, sight: 6, radius: 0.5, mass: 6, targets: "ground", scale: 1.45, dashDmg: 491, dashMin: 3.5, dashMax: 6, dashSafe: true },
+    ronin: { visual: "ronin", hp: 1779, dmg: 371, hit: 1.3, spd: FAST, range: 1.2, sight: 5.5, radius: 0.5, mass: 6, targets: "ground", scale: 1.48, parry: 3.5 },
     miner: { visual: "miner", hp: 1210, dmg: 193, hit: 1.2, spd: FAST, range: 1.2, sight: 5.5, radius: 0.42, mass: 5, targets: "ground", scale: 1.36 },
     sparky: { visual: "sparky", hp: 1452, dmg: 1302, hit: 4.0, spd: SLOW, range: 5.0, sight: 5.5, radius: 0.58, mass: 8, targets: "ground", projectile: "spark", splash: 1.6, scale: 1.72, resetOnStun: true },
     bowler: { visual: "bowler", hp: 1872, dmg: 266, hit: 2.5, spd: SLOW, range: 5, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", projectile: "boulder", knock: 2.4, scale: 1.65 },
@@ -178,6 +182,9 @@
     troop("goblin-machine", "Quill Rig", 5, "legendary", [{ unit: "goblin-machine", n: 1 }], "Melee arms up close, and a rocket for anything standing a few tiles out."),
     troop("demolisher", "Blast Gremlin", 4, "rare", [{ unit: "demolisher", n: 1 }], "Lobs blasts. Under half health he sprints at the nearest building, and he bursts when he falls."),
     troop("rune-giant", "Mark Giant", 4, "epic", [{ unit: "rune-giant", n: 1 }], "Walks at buildings. The two nearest friends deal extra damage on every third hit."),
+    Object.assign(troop("spirit-empress", "Spirit Queen", 6, "legendary", [{ unit: "spirit-air", n: 1 }], "Tap the cost to switch. 6 rides the spirit dragon. 3 fights on foot."), { alt: { cost: 3, unit: "spirit-ground" } }),
+    troop("boss-bandit", "Forest Boss", 6, "champion", [{ unit: "boss-bandit", n: 1 }], "Dashes in and cannot be hit while she is dashing. Her getaway comes with the champion button."),
+    troop("ronin", "Page Ronin", 5, "legendary", [{ unit: "ronin", n: 1 }], "Parries one melee hit every few seconds and sends double that damage back."),
     troop("miner", "Stack Digger", 3, "legendary", [{ unit: "miner", n: 1 }], "Can be placed on either side of the river.", { deployAnywhere: true }),
     troop("sparky", "Coil Cart", 6, "legendary", [{ unit: "sparky", n: 1 }], "Charges a blast that erases clumps. A stun resets the coil."),
     troop("bowler", "Boulder Roll", 5, "epic", [{ unit: "bowler", n: 1 }], "Rolls a stone that knocks ground troops backward."),
@@ -246,6 +253,7 @@
     if (r === "rare") return "#f08a24";
     if (r === "epic") return "#b05cff";
     if (r === "legendary") return "#f2c14e";
+    if (r === "champion") return "#f0abfc";
     return "#b7c0cc";
   };
 
@@ -258,7 +266,7 @@
     "giant-skeleton": "Big Division", pekka: "Arithmetic", golem: "Big Multiply", "ice-wizard": "Decimals",
     "royal-giant": "Arithmetic", guards: "Fractions", princess: "Reading", "dark-prince": "Arithmetic",
     "three-musketeers": "Big Multiply", "lava-hound": "Number Sense", "ice-spirit": "Fractions", "fire-spirit": "Fractions",
-    "electro-spirit": "Decimals", "heal-spirit": "Number Sense", berserker: "Percents", "wall-breakers": "Arithmetic", firecracker: "Percents", "flying-machine": "Measurement", hunter: "Ratios", zappies: "Decimals", executioner: "Big Division", bandit: "Reading", "battle-ram": "Percents", "royal-ghost": "Reading", "night-witch": "Fractions", "inferno-dragon": "Big Division", "magic-archer": "Ratios", "electro-dragon": "Decimals", "skeleton-dragons": "Fractions", "goblin-giant": "Arithmetic", "royal-hogs": "Percents", "mother-witch": "Fractions", fisherman: "Reading", "ram-rider": "Ratios", "cannon-cart": "Measurement", "elixir-golem": "Number Sense", "skeleton-barrel": "Fractions", "battle-healer": "Number Sense", "royal-recruits": "Percents", "electro-giant": "Big Multiply", phoenix: "Reading", bush: "Fractions", "goblin-machine": "Decimals", demolisher: "Percents", "rune-giant": "Arithmetic", miner: "Reading",
+    "electro-spirit": "Decimals", "heal-spirit": "Number Sense", berserker: "Percents", "wall-breakers": "Arithmetic", firecracker: "Percents", "flying-machine": "Measurement", hunter: "Ratios", zappies: "Decimals", executioner: "Big Division", bandit: "Reading", "battle-ram": "Percents", "royal-ghost": "Reading", "night-witch": "Fractions", "inferno-dragon": "Big Division", "magic-archer": "Ratios", "electro-dragon": "Decimals", "skeleton-dragons": "Fractions", "goblin-giant": "Arithmetic", "royal-hogs": "Percents", "mother-witch": "Fractions", fisherman: "Reading", "ram-rider": "Ratios", "cannon-cart": "Measurement", "elixir-golem": "Number Sense", "skeleton-barrel": "Fractions", "battle-healer": "Number Sense", "royal-recruits": "Percents", "electro-giant": "Big Multiply", phoenix: "Reading", bush: "Fractions", "goblin-machine": "Decimals", demolisher: "Percents", "rune-giant": "Arithmetic", "spirit-empress": "Reading", "boss-bandit": "Percents", ronin: "Ratios", miner: "Reading",
     sparky: "Big Multiply", bowler: "Ratios", lumberjack: "Reading", "ice-golem": "Fractions",
     "mega-minion": "Measurement", "dart-goblin": "Decimals", "goblin-gang": "Number Sense", "electro-wizard": "Reading",
     "elite-barbarians": "Percents", bats: "Reading", "mega-knight": "Big Division",

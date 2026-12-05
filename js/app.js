@@ -393,7 +393,7 @@
       const id = match.hands.player[i];
       if (!id) return;
       const card = SA.CARD[id];
-      el.classList.toggle("dim", card.cost > match.focus.player + 0.001 || match.phase === "countdown" || match.over);
+      el.classList.toggle("dim", activeCost(card) > match.focus.player + 0.001 || match.phase === "countdown" || match.over);
       el.classList.toggle("sel", selected === i);
     });
   }
@@ -412,6 +412,11 @@
       s.className = i < n ? "crown on" : "crown";
       host.appendChild(s);
     }
+  }
+
+  function activeCost(card) {
+    if (card.alt && match && match.useAlt && match.useAlt.player) return card.alt.cost;
+    return card.cost;
   }
 
   function buildHand() {
@@ -433,7 +438,7 @@
       el.className = "hand-card";
       el.style.borderColor = SA.rarityColor(card.rarity);
       const cost = document.createElement("b");
-      cost.textContent = card.cost;
+      cost.textContent = activeCost(card);
       el.appendChild(cost);
       el.appendChild(thumb(id));
       const name = document.createElement("span");
@@ -450,7 +455,13 @@
       if (match.over || match.phase === "countdown" || pending) return;
       const id = match.hands.player[index];
       const card = SA.CARD[id];
-      if (card.cost > match.focus.player + 0.001) {
+      if (card.alt && e.target.tagName === "B") {
+        match.useAlt = match.useAlt || {};
+        match.useAlt.player = !match.useAlt.player;
+        buildHand();
+        return;
+      }
+      if (activeCost(card) > match.focus.player + 0.001) {
         el.classList.add("shake");
         setTimeout(function () { el.classList.remove("shake"); }, 280);
         return;
