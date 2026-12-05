@@ -235,6 +235,7 @@
     bandit: { body: "cloth", hat: "hood", weapon: "sword", coat: "#4c1d95", slim: 1 },
     "night-witch": { body: "robe", hat: "point", weapon: "staff", coat: "#1e1b4b", skin: "#b6d98a" },
     "royal-ghost": { body: "bone", hat: "hood", weapon: "sword", coat: "#312e81" },
+    "magic-archer": { body: "cloth", hat: "hood", weapon: "pencil", coat: "#be185d", slim: 1, hair: "#f9a8d4" },
     berserker: { body: "bare", hat: "hair", weapon: "sword", hair: "#ef4444", coat: "#991b1b", slim: 1 },
     "wall-breaker": { body: "cloth", hat: "hood", weapon: "bomb", coat: "#7c2d12", slim: 1 },
   };
@@ -593,7 +594,7 @@
     else if (visual === "minion") minion(ctx, P, false);
     else if (visual === "mega-minion") minion(ctx, P, true);
     else if (visual === "bat") bat(ctx, P);
-    else if (visual === "baby-dragon" || visual === "inferno-dragon") dragon(ctx, P);
+    else if (visual === "baby-dragon" || visual === "inferno-dragon" || visual === "electro-dragon") dragon(ctx, P);
     else if (visual === "balloon") balloon(ctx);
     else if (visual === "flying-machine") glider(ctx, P);
     else if (visual === "golem") golem(ctx, false, false);

@@ -8,7 +8,7 @@ for (const f of ["js/cards.js", "js/stats.js", "js/questions.js", "js/engine.js"
 const SA = sandbox.StudyArena;
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
 
-assert(SA.CARDS.length === 91, "card count " + SA.CARDS.length);
+assert(SA.CARDS.length === 96, "card count " + SA.CARDS.length);
 {
   const pocket = new SA.Match({ mode: "practice", deck: SA.DEFAULT_DECK });
   pocket.phase = "battle";

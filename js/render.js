@@ -733,7 +733,18 @@
     const x = p.x * s;
     const y = p.y * s;
     ctx.save();
-    if (p.kind === "axe") {
+    if (p.kind === "line") {
+      ctx.strokeStyle = "#f472b6";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - p.vx * s * 0.7, y - p.vy * s * 0.7);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.fillStyle = "#fbcfe8";
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === "axe") {
       ctx.translate(x, y);
       ctx.rotate((p.gone || 0) * 9);
       ctx.strokeStyle = "#e2e8f0";

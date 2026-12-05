@@ -342,6 +342,7 @@
       dashMax: src.dashMax || 0,
       dashCd: 0,
       ram: !!src.ram,
+      chain: src.chain || 0,
       canCloak: !!src.canCloak,
       cloak: src.canCloak ? 1 : 0,
       cloakBack: 0,
@@ -849,7 +850,17 @@
           dmg: dmg, knock: 0.7, width: 0.65, hit: {}, alive: true, style: "axe",
         });
         this.emit("shot", { style: "axe" });
-      } else if (unit.projectile === "beam" || (!unit.projectile && unit.range <= 2.2)) {
+      } else if (unit.projectile === "line") {
+        const ldx = target.x - unit.x;
+        const ldy = target.y - unit.y;
+        const ld = Math.hypot(ldx, ldy) || 1;
+        this.projectiles.push({
+          kind: "line", side: unit.side, x: unit.x, y: unit.y,
+          vx: ldx / ld, vy: ldy / ld, left: 7.5, speed: 12, gone: 0,
+          dmg: dmg, width: 0.4, hit: {}, alive: true, style: "line",
+        });
+        this.emit("shot", { style: "line" });
+      } else if (unit.projectile === "beam" || unit.projectile === "chain" || (!unit.projectile && unit.range <= 2.2)) {
       if (unit.splash && unit.splashSelf) {
         this.damageArea(unit.side, unit.x, unit.y, unit.splash, dmg, { air: unit.targets !== "ground" });
       } else if (unit.splash) {
@@ -883,6 +894,27 @@
           }
         }
         if (second) this.hurt(second, unit.dmg, unit, { stun: unit.stun });
+      }
+      if (unit.chain > 1) {
+        const seen = {};
+        seen[target.id] = 1;
+        let from = target;
+        for (let n = 1; n < unit.chain; n++) {
+          let nxt = null;
+          let nxtD = 3.2;
+          const pool = this.units.concat(this.towers);
+          for (let i = 0; i < pool.length; i++) {
+            const o = pool[i];
+            if (seen[o.id] || !this.canHit(unit, o)) continue;
+            const dd = dist(from, o);
+            if (dd < nxtD) { nxtD = dd; nxt = o; }
+          }
+          if (!nxt) break;
+          seen[nxt.id] = 1;
+          this.hurt(nxt, unit.dmg, unit, { stun: unit.stun });
+          this.fx.push({ kind: "bolt", x: from.x, y: from.y, x2: nxt.x, y2: nxt.y, t: 0, life: 0.2 });
+          from = nxt;
+        }
       }
       this.fx.push({ kind: "slash", x: (unit.x + target.x) / 2, y: (unit.y + target.y) / 2, t: 0, life: 0.2 });
       if (unit.splash) {
@@ -1199,6 +1231,24 @@
         }
       }
       if (p.left <= 0) p.alive = false;
+      return;
+    }
+    if (p.kind === "line") {
+      p.x += p.vx * p.speed * dt;
+      p.y += p.vy * p.speed * dt;
+      p.left -= p.speed * dt;
+      p.gone = (p.gone || 0) + p.speed * dt;
+      const pierce = (o) => {
+        if (!o || o.dead || o.side === p.side || p.hit[o.id]) return;
+        if (o.building && !o.towerKind) return;
+        if (dist(p, o) < p.width + (o.radius || 0.35)) {
+          p.hit[o.id] = 1;
+          this.hurt(o, p.dmg, null, {});
+        }
+      };
+      for (let i = 0; i < this.units.length; i++) pierce(this.units[i]);
+      for (let i = 0; i < this.towers.length; i++) pierce(this.towers[i]);
+      if (p.left <= 0 || p.x < 0 || p.x > 18 || p.y < 0 || p.y > 32) p.alive = false;
       return;
     }
     if (p.kind === "axe") {
