@@ -221,12 +221,24 @@
     const card = CARD[cardId];
     if (!card) return { ok: false, reason: "bad" };
     if (this.over || this.phase === "countdown" || this.phase === "tiebreak") return { ok: false, reason: "time" };
-    if (this.focus[side] + 1e-4 < card.cost) return { ok: false, reason: "focus" };
+    let played = card;
+    let pay = card.cost;
+    if (card.id === "mirror") {
+      const prev = this.lastPlayed && this.lastPlayed[side];
+      if (!prev || !CARD[prev] || prev === "mirror") return { ok: false, reason: "mirror" };
+      played = CARD[prev];
+      pay = played.cost + 1;
+    }
+    if (this.focus[side] + 1e-4 < pay) return { ok: false, reason: "focus" };
     if (!this.validPlacement(side, cardId, x, y)) return { ok: false, reason: "place" };
-    this.focus[side] -= card.cost;
+    this.focus[side] -= pay;
     if (handIndex == null) handIndex = this.hands[side].indexOf(cardId);
     if (handIndex >= 0) this.cycle(side, handIndex, cardId);
-    this.spawnCard(side, card, x, y);
+    this.levelBoost = card.id === "mirror" ? 1.1 : 0;
+    this.spawnCard(side, played, x, y);
+    this.levelBoost = 0;
+    this.lastPlayed = this.lastPlayed || {};
+    this.lastPlayed[side] = played.id;
     this.emit("deploy", { side: side, card: cardId });
     this.fx.push({ kind: "deploy", x: x, y: y, t: 0, life: 0.45, radius: card.spell ? card.spell.radius : 1.1 });
     return { ok: true };
@@ -331,6 +343,11 @@
       moving: false,
       attacking: false,
     };
+    if (this.levelBoost) {
+      u.maxHp = Math.max(1, Math.round(u.maxHp * this.levelBoost));
+      u.hp = u.maxHp;
+      if (u.dmg) u.dmg = Math.round(u.dmg * this.levelBoost);
+    }
     this.units.push(u);
     return u;
   };
@@ -390,6 +407,40 @@
     } else if (s.type === "freeze") {
       this.zones.push({ kind: "freeze", side: side, x: x, y: y, radius: s.radius, dmgLeft: s.dmg, crown: s.crown, t: 0, life: s.duration });
       this.fx.push({ kind: "freeze", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "delivery") {
+      this.damageArea(side, x, y, s.radius, s.dmg, { noAir: true, troopsOnly: true });
+      this.spawnUnit(side, s.spawn, x, y, false);
+      this.fx.push({ kind: "boom", x: x, y: y, t: 0, life: 0.35, radius: s.radius });
+    } else if (s.type === "curse") {
+      this.damageArea(side, x, y, s.radius, s.dmg, { air: true, crown: s.crown });
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (u.dead || u.side === side || u.building) continue;
+        if (dist({ x: x, y: y }, u) <= s.radius) u.curse = side;
+      }
+      this.fx.push({ kind: "poison", x: x, y: y, t: 0, life: 0.8, radius: s.radius });
+    } else if (s.type === "rage") {
+      this.zones.push({ kind: "rage", side: side, x: x, y: y, radius: s.radius, t: 0, life: s.duration });
+      this.damageArea(side, x, y, s.radius, s.dmg, { air: true, crown: s.crown, troopsOnly: true });
+      this.fx.push({ kind: "rage", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
+    } else if (s.type === "clone") {
+      const copies = [];
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (u.dead || u.side !== side || u.building || u.hp <= 1) continue;
+        if (dist({ x: x, y: y }, u) <= s.radius) copies.push(u.key);
+      }
+      copies.forEach(function (key) {
+        const baby = this.spawnUnit(side, key, x + (Math.random() - 0.5), y + (Math.random() - 0.5), false);
+        if (baby) { baby.hp = 1; baby.maxHp = 1; }
+      }, this);
+      this.fx.push({ kind: "rage", x: x, y: y, t: 0, life: 0.6, radius: s.radius });
+    } else if (s.type === "goblin-barrel") {
+      const king = this.towerOf(side, "king");
+      this.projectiles.push({
+        kind: "barrel", side: side, x: king.x, y: king.y - 0.4, tx: x, ty: y,
+        speed: s.speed, dmg: 0, splash: 0, homing: false, alive: true, style: "barrel",
+      });
     } else if (s.type === "graveyard") {
       this.zones.push({ kind: "graveyard", side: side, x: x, y: y, radius: s.radius, every: s.every, tick: 0.2, t: 0, life: s.duration });
       this.fx.push({ kind: "grave", x: x, y: y, t: 0, life: s.duration, radius: s.radius });
@@ -596,6 +647,7 @@
       this.onTowerDown(vic);
       return;
     }
+    if (vic.curse && !vic.building) this.spawnUnit(vic.curse, "goblin", vic.x, vic.y, false);
     this.fx.push({ kind: "poof", x: vic.x, y: vic.y, t: 0, life: 0.45, scale: vic.scale || 1 });
     if (!vic.didDeath) {
       vic.didDeath = true;
@@ -669,6 +721,7 @@
     const self = this;
     const hitOne = function (o) {
       if (!o || o.dead || o.side === side) return;
+      if (opt.troopsOnly && (o.building || o.towerKind)) return;
       if (!opt.air && o.flying) return;
       if (opt.noAir && o.flying) return;
       if (opt.groundOnly && (o.flying || o.towerKind || o.building)) return;

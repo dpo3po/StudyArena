@@ -129,6 +129,12 @@
     { id: "tornado", name: "Study Draft", cost: 3, rarity: "epic", kind: "spell", blurb: "Pulls troops to the center. Ignores buildings. Can wake a king.", spell: { type: "tornado", radius: 5.5, dmg: 36, crown: 9, pull: 3, duration: 1.5 } },
     { id: "freeze", name: "Quiet Bell", cost: 4, rarity: "epic", kind: "spell", blurb: "A short stop for troops and buildings. Charges stay charged.", spell: { type: "freeze", radius: 3, dmg: 95, crown: 40, duration: 4 } },
     { id: "graveyard", name: "Scrap Yard", cost: 5, rarity: "legendary", kind: "spell", blurb: "Notes crawl out of the patch for several seconds.", spell: { type: "graveyard", radius: 4, duration: 9, every: 0.5 } },
+    { id: "delivery", name: "Hall Drop", cost: 3, rarity: "common", kind: "spell", blurb: "A package hits ground troops, then a reader climbs out. Buildings are spared.", spell: { type: "delivery", radius: 3, dmg: 242, crown: 0, spawn: "barbarian" } },
+    { id: "curse", name: "Margin Hex", cost: 2, rarity: "epic", kind: "spell", blurb: "Marks enemies. If they fall while marked, a friendly gremlin takes their place.", spell: { type: "curse", radius: 3, dmg: 121, crown: 24, duration: 5 } },
+    { id: "rage", name: "Review Rush", cost: 2, rarity: "epic", kind: "spell", blurb: "Friends move and swing faster. A small sting to enemy troops.", spell: { type: "rage", radius: 5, dmg: 68, crown: 14, duration: 6 } },
+    { id: "clone", name: "Carbon Copy", cost: 3, rarity: "epic", kind: "spell", blurb: "Copies your troops in the circle at 1 hit point. Skips buildings.", spell: { type: "clone", radius: 3 } },
+    { id: "mirror", name: "Second Try", cost: 1, rarity: "epic", kind: "spell", blurb: "Plays your previous card again for one more Focus, a bit stronger.", spell: { type: "mirror" } },
+    { id: "goblin-barrel", name: "Ink Barrel", cost: 3, rarity: "epic", kind: "spell", blurb: "A barrel flies in and three gremlins jump out. No blast.", spell: { type: "goblin-barrel", speed: 8 } },
 
     bld("cannon", "Courtyard Gun", 3, "common", "cannon", "Quick ground defense. Fades after 30 seconds."),
     bld("tesla", "Hidden Coil", 4, "common", "tesla", "Pops up to hit ground and air, then ducks when idle."),
@@ -178,6 +184,7 @@
     vines: "Ratios", zap: "Decimals", lightning: "Big Division",
     arrows: "Reading", poison: "Decimals", quake: "Measurement", log: "Arithmetic",
     "barb-barrel": "Percents", tornado: "Reading", freeze: "Number Sense", graveyard: "Fractions",
+    delivery: "Arithmetic", curse: "Reading", rage: "Percents", clone: "Number Sense", mirror: "Arithmetic", "goblin-barrel": "Decimals",
     cannon: "Percents", tesla: "Decimals", mortar: "Ratios", "inferno-tower": "Big Division",
     "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement"
   };

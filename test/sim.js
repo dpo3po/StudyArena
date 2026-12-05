@@ -8,7 +8,7 @@ for (const f of ["js/cards.js", "js/stats.js", "js/questions.js", "js/engine.js"
 const SA = sandbox.StudyArena;
 const assert = (c, m) => { if (!c) { console.error("FAIL", m); process.exit(1); } };
 
-assert(SA.CARDS.length === 66, "card count " + SA.CARDS.length);
+assert(SA.CARDS.length === 72, "card count " + SA.CARDS.length);
 {
   const pocket = new SA.Match({ mode: "practice", deck: SA.DEFAULT_DECK });
   pocket.phase = "battle";
@@ -25,7 +25,7 @@ assert(SA.CARDS.length === 66, "card count " + SA.CARDS.length);
   assert(!pocket.validPlacement("enemy", "knight", 4, 20), "ai other lane");
 }
 const spellIds = SA.CARDS.filter(function (c) { return c.kind === "spell"; }).map(function (c) { return c.id; });
-assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning,arrows,poison,quake,log,barb-barrel,tornado,freeze,graveyard", "spells " + spellIds.join());
+assert(spellIds.join() === "fireball,rocket,void,snowball,vines,zap,lightning,arrows,poison,quake,log,barb-barrel,tornado,freeze,graveyard,delivery,curse,rage,clone,mirror,goblin-barrel", "spells " + spellIds.join());
 const ids = {};
 SA.CARDS.forEach((c) => {
   assert(!ids[c.id], "dup " + c.id);
