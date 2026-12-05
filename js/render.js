@@ -830,7 +830,7 @@
       ctx.fill();
       ctx.strokeStyle = "#172033";
       ctx.stroke();
-    } else if (p.style === "boulder" || p.style === "bomb" || p.style === "shell") {
+    } else if (p.style === "bomb" || p.style === "shell") {
       ctx.fillStyle = p.style === "bomb" ? "#1f2937" : "#94a3b8";
       ctx.beginPath();
       ctx.arc(x, y, s * 0.2, 0, Math.PI * 2);
@@ -846,20 +846,30 @@
       ctx.lineTo(x + 3, y - 1);
       ctx.lineTo(x + 8, y - 8);
       ctx.stroke();
-    } else if (p.style === "boulder") {
+    } else if (p.kind === "boulder" || p.style === "boulder") {
+      ctx.fillStyle = "rgba(15,23,42,.28)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + s * 0.32, s * 0.55, s * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.translate(x, y);
-      ctx.fillStyle = "#94a3b8";
+      ctx.rotate((p.gone || 0) * 5);
+      ctx.fillStyle = "#64748b";
       ctx.beginPath();
-      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+      ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
+      ctx.fillStyle = "#cbd5e1";
       ctx.beginPath();
-      ctx.arc(-s * 0.12, -s * 0.12, s * 0.14, 0, Math.PI * 2);
+      ctx.arc(-s * 0.16, -s * 0.16, s * 0.16, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#172033";
+      ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+      ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#475569";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.35, s * 0.1);
+      ctx.lineTo(s * 0.35, -s * 0.1);
       ctx.stroke();
     } else {
       const ang = Math.atan2((p.ty || y) - p.y, (p.tx || x) - p.x);

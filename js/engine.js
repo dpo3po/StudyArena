@@ -795,8 +795,8 @@
         const bd = Math.hypot(bdx, bdy) || 1;
         this.projectiles.push({
           kind: "boulder", side: unit.side, x: unit.x, y: unit.y,
-          vx: bdx / bd, vy: bdy / bd, left: (unit.range || 5) + 1.2, speed: 6,
-          dmg: dmg, knock: unit.knock || 1.2, width: 0.55, hit: {}, alive: true, style: "boulder",
+          vx: bdx / bd, vy: bdy / bd, left: 6.5, speed: 4.2, gone: 0,
+          dmg: dmg, knock: unit.knock || 2.2, width: 0.7, hit: {}, alive: true, style: "boulder",
         });
         this.emit("shot", { style: "boulder" });
       } else if (unit.projectile === "beam" || (!unit.projectile && unit.range <= 2.2)) {
@@ -1093,15 +1093,25 @@
       p.x += p.vx * p.speed * dt;
       p.y += p.vy * p.speed * dt;
       p.left -= p.speed * dt;
+      p.gone = (p.gone || 0) + p.speed * dt;
       for (let i = 0; i < this.units.length; i++) {
         const u = this.units[i];
         if (u.dead || u.side === p.side || u.flying || u.building || p.hit[u.id]) continue;
         if (dist(p, u) < p.width + (u.radius || 0.4)) {
           p.hit[u.id] = 1;
+          const push = p.knock * Math.min(1, 4 / (u.mass || 4));
           this.hurt(u, p.dmg, null, {});
-          u.kbx = (u.kbx || 0) + p.vx * p.knock * Math.min(1, 2 / (u.mass || 4));
-          u.kby = (u.kby || 0) + p.vy * p.knock * Math.min(1, 2 / (u.mass || 4));
+          u.kbx = (u.kbx || 0) + p.vx * push;
+          u.kby = (u.kby || 0) + p.vy * push;
           this.fx.push({ kind: "impact", style: "boulder", x: u.x, y: u.y, t: 0, life: 0.2, radius: 0.6 });
+        }
+      }
+      for (let i = 0; i < this.towers.length; i++) {
+        const t = this.towers[i];
+        if (t.dead || t.side === p.side || p.hit[t.id]) continue;
+        if (dist(p, t) < p.width + t.radius) {
+          p.hit[t.id] = 1;
+          this.hurt(t, p.dmg, null, {});
         }
       }
       if (p.left <= 0) p.alive = false;

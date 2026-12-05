@@ -47,7 +47,7 @@
   put("ice-spirit", { hp: 215, dmg: 110, hit: 0.5, spd: VFAST, range: 2.5, targets: "both", radius: 0.35, mass: 1, kamikaze: { dmg: 110, radius: 2.5, freeze: 1.1 } });
   put("miner", { hp: 1210, dmg: 194, crownDmg: 39, hit: 1.3, spd: FAST, range: MEDR, radius: 0.5, mass: 5 });
   put("sparky", { hp: 1451, dmg: 1331, hit: 4.0, spd: SLOW, range: 5, splash: 1.8, radius: 0.7, mass: 8 });
-  put("bowler", { hp: 2081, dmg: 289, hit: 2.5, spd: SLOW, range: 4, splash: 1.2, knock: 2.2, radius: 0.65, mass: 8 });
+  put("bowler", { hp: 2081, dmg: 289, hit: 2.5, spd: SLOW, range: 5, knock: 2.4, radius: 0.65, mass: 8 });
   put("lumberjack", { hp: 1282, dmg: 256, hit: 0.8, spd: VFAST, range: SHORT, radius: 0.5, mass: 5, onDeath: { rage: { radius: 3, duration: 4.5 } } });
   put("ice-golem", { hp: 1228, dmg: 84, hit: 2.5, spd: SLOW, range: SHORT, targets: "buildings", radius: 0.65, mass: 8, onDeath: { slow: { dmg: 84, radius: 2.5, duration: 2.5 } } });
   put("mega-minion", { hp: 837, dmg: 312, hit: 1.5, spd: MED, range: LONG, radius: 0.5, mass: 4 });

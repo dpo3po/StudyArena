@@ -43,7 +43,7 @@
     "ice-spirit": { visual: "ice-spirit", hp: 230, dmg: 95, hit: 0.5, spd: VFAST, range: 1.1, sight: 5.5, radius: 0.3, mass: 1, targets: "ground", scale: 1.05, kamikaze: { dmg: 95, radius: 1.6, freeze: 1.2 } },
     miner: { visual: "miner", hp: 1210, dmg: 193, hit: 1.2, spd: FAST, range: 1.2, sight: 5.5, radius: 0.42, mass: 5, targets: "ground", scale: 1.36 },
     sparky: { visual: "sparky", hp: 1452, dmg: 1302, hit: 4.0, spd: SLOW, range: 5.0, sight: 5.5, radius: 0.58, mass: 8, targets: "ground", projectile: "spark", splash: 1.6, scale: 1.72, resetOnStun: true },
-    bowler: { visual: "bowler", hp: 1872, dmg: 266, hit: 2.5, spd: SLOW, range: 4.5, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", projectile: "boulder", splash: 1.4, knock: 1.6, scale: 1.65 },
+    bowler: { visual: "bowler", hp: 1872, dmg: 266, hit: 2.5, spd: SLOW, range: 5, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", projectile: "boulder", knock: 2.4, scale: 1.65 },
     lumberjack: { visual: "lumberjack", hp: 1286, dmg: 244, hit: 0.7, spd: VFAST, range: 1.2, sight: 5.5, radius: 0.44, mass: 5, targets: "ground", scale: 1.45, onDeath: { rage: { radius: 3.2, duration: 7 } } },
     "ice-golem": { visual: "ice-golem", hp: 1232, dmg: 75, hit: 2.5, spd: SLOW, range: 1.2, sight: 5.5, radius: 0.55, mass: 8, targets: "ground", scale: 1.58, onDeath: { slow: { dmg: 75, radius: 2.5, duration: 2.5 } } },
     "mega-minion": { visual: "mega-minion", hp: 695, dmg: 258, hit: 1.5, spd: MED, range: 1.4, sight: 5.5, radius: 0.4, mass: 4, targets: "both", flying: true, scale: 1.38 },
