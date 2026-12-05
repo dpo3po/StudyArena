@@ -107,6 +107,62 @@
       ctx.lineTo(x + bw - 2, y + bh - 6);
       ctx.stroke();
     });
+    ctx.fillStyle = "#4a3b28";
+    ctx.fillRect(0, 0, s * 0.42, h);
+    ctx.fillRect(w - s * 0.42, 0, s * 0.42, h);
+    ctx.fillStyle = "#3b2f22";
+    ctx.fillRect(0, 0, w, s * 0.22);
+    ctx.fillRect(0, h - s * 0.22, w, s * 0.22);
+    ctx.strokeStyle = "#d6d3d1";
+    ctx.lineWidth = 2;
+    for (let i = 1; i < 15; i++) {
+      const py = i * s * 2.1;
+      if (py > A.R0 * s - s && py < A.R1 * s + s) continue;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.05, py);
+      ctx.lineTo(s * 0.38, py);
+      ctx.moveTo(w - s * 0.38, py);
+      ctx.lineTo(w - s * 0.05, py);
+      ctx.stroke();
+    }
+    function tree(tx, ty) {
+      ctx.fillStyle = "#14532d";
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - s * 0.85);
+      ctx.lineTo(tx + s * 0.32, ty);
+      ctx.lineTo(tx - s * 0.32, ty);
+      ctx.fill();
+      ctx.fillStyle = "#166534";
+      ctx.beginPath();
+      ctx.arc(tx, ty - s * 0.42, s * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(tx - s * 0.04, ty, s * 0.08, s * 0.18);
+    }
+    [2.2, 6.4, 11.2, 20.4, 25.6, 29.2].forEach(function (ty) {
+      tree(s * 0.85, ty * s);
+      tree(w - s * 0.85, ty * s);
+    });
+    ctx.fillStyle = "#78716c";
+    [[1.3, 4.2], [16.6, 9.4], [1.2, 18.8], [16.7, 22.5], [2.1, 27.4], [15.8, 30.2]].forEach(function (rk) {
+      ctx.beginPath();
+      ctx.ellipse(rk[0] * s, rk[1] * s, s * 0.22, s * 0.12, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    function banner(bx, by, color) {
+      ctx.fillStyle = "#44403c";
+      ctx.fillRect(bx, by, s * 0.06, s * 0.7);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(bx + s * 0.06, by + s * 0.05);
+      ctx.lineTo(bx + s * 0.38, by + s * 0.16);
+      ctx.lineTo(bx + s * 0.06, by + s * 0.32);
+      ctx.fill();
+    }
+    banner(s * 0.5, s * 1.1, "#ef4444");
+    banner(w - s * 0.9, s * 1.1, "#ef4444");
+    banner(s * 0.5, h - s * 1.6, "#3b82f6");
+    banner(w - s * 0.9, h - s * 1.6, "#3b82f6");
     this.terrain = c;
     this.key = key;
   };
