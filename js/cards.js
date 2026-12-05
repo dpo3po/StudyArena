@@ -60,6 +60,11 @@
     tombstone: { visual: "tombstone", building: true, hp: 422, range: 0, sight: 0, radius: 0.65, mass: 30, targets: "ground", lifetime: 30, scale: 1.5, spawnEvery: 3.1, spawnId: "skeleton", spawnN: 1, onDeath: { spawn: [{ unit: "skeleton", n: 4 }] } },
     "goblin-hut": { visual: "goblin-hut", building: true, hp: 1032, range: 0, sight: 0, radius: 0.8, mass: 30, targets: "ground", lifetime: 29, scale: 1.9, spawnEvery: 4.7, spawnId: "spear-goblin", spawnN: 1 },
     collector: { visual: "collector", building: true, hp: 1020, range: 0, sight: 0, radius: 0.75, mass: 30, targets: "ground", lifetime: 70, scale: 1.65, elixirEvery: 8.75 },
+    brawler: { visual: "goblin", hp: 1410, dmg: 190, hit: 1.1, spd: FAST, range: 0.8, sight: 5.5, radius: 0.5, mass: 6, targets: "ground", scale: 1.35 },
+    cage: { visual: "tombstone", building: true, hp: 810, range: 0, sight: 0, radius: 0.7, mass: 30, targets: "ground", lifetime: 20, scale: 1.6, onDeath: { spawn: [{ unit: "brawler", n: 1 }] } },
+    "barb-hut": { visual: "goblin-hut", building: true, hp: 1120, range: 0, sight: 0, radius: 0.85, mass: 30, targets: "ground", lifetime: 30, scale: 1.9, spawnEvery: 8, spawnId: "barbarian", spawnN: 1 },
+    drill: { visual: "cannon", building: true, hp: 1120, range: 0, sight: 0, radius: 0.7, mass: 30, targets: "ground", lifetime: 12, scale: 1.5, spawnEvery: 2.4, spawnId: "goblin", spawnN: 1, onDeath: { spawn: [{ unit: "goblin", n: 2 }] } },
+    xbow: { visual: "mortar", building: true, hp: 1320, dmg: 26, hit: 0.25, range: 11.5, sight: 11.5, radius: 0.8, mass: 30, targets: "ground", projectile: "arrow", lifetime: 30, scale: 1.85 },
   };
 
   function troop(id, name, cost, rarity, summons, blurb, extra) {
@@ -144,6 +149,10 @@
     bld("tombstone", "Note Stone", 3, "rare", "tombstone", "Spawns notes, then spills more when it breaks."),
     bld("goblin-hut", "Quill Hut", 5, "rare", "goblin-hut", "Sends a quill gremlin out on a timer."),
     bld("elixir-collector", "Focus Well", 6, "rare", "collector", "Pumps extra Focus. Protect it."),
+    bld("cage", "Gremlin Cage", 4, "rare", "cage", "A decoy. When it breaks, a brawler climbs out."),
+    bld("barb-hut", "Reader Hut", 6, "rare", "barb-hut", "Sends a reader out on a slow timer."),
+    Object.assign(bld("drill", "Ink Drill", 4, "epic", "drill", "Can be placed on either side. Gremlins pop out, and more when it breaks."), { deployAnywhere: true }),
+    bld("xbow", "Long Quill", 6, "legendary", "xbow", "A very long, rapid shot at ground targets and buildings."),
   ];
 
   const byId = {};
@@ -186,7 +195,8 @@
     "barb-barrel": "Percents", tornado: "Reading", freeze: "Number Sense", graveyard: "Fractions",
     delivery: "Arithmetic", curse: "Reading", rage: "Percents", clone: "Number Sense", mirror: "Arithmetic", "goblin-barrel": "Decimals",
     cannon: "Percents", tesla: "Decimals", mortar: "Ratios", "inferno-tower": "Big Division",
-    "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement"
+    "bomb-tower": "Arithmetic", tombstone: "Fractions", "goblin-hut": "Measurement", "elixir-collector": "Measurement",
+    cage: "Decimals", "barb-hut": "Reading", drill: "Arithmetic", xbow: "Big Multiply"
   };
   SA.TOPIC_ORDER = ["Reading", "Percents", "Decimals", "Fractions", "Ratios", "Arithmetic", "Big Multiply", "Big Division", "Measurement", "Number Sense"];
   SA.TOPIC_COLOR = {
@@ -205,7 +215,7 @@
     { name: "Decimals", blurb: "Eight decimal cards.", cards: idsFor("Decimals").slice(0, 8) },
     { name: "Reading", blurb: "Eight reading cards.", cards: idsFor("Reading").slice(0, 8) },
     { name: "Arithmetic + Number Sense", blurb: "Whole-number work and comparisons.", cards: idsFor("Arithmetic").concat(idsFor("Number Sense")).slice(0, 8) },
-    { name: "Multiply & Division", blurb: "The big products and quotients.", cards: idsFor("Big Multiply").concat(idsFor("Big Division")) },
+    { name: "Multiply & Division", blurb: "The big products and quotients.", cards: idsFor("Big Multiply").concat(idsFor("Big Division")).slice(0, 8) },
     { name: "Ratios & Measurement", blurb: "Scales, lengths, and rates.", cards: idsFor("Ratios").concat(idsFor("Measurement")).slice(0, 8) }
   ];
 })(typeof globalThis !== "undefined" ? globalThis : this);
