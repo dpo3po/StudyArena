@@ -259,6 +259,18 @@ towers.kill(fallen);
 const enemyKing = towers.towerOf("enemy", "king");
 assert(enemyKing.activateT > 0 || enemyKing.active, "a fallen princess wakes the king");
 
+const edges = new SA.Match({ mode: "practice" });
+const left = edges.spawnUnit("player", "knight", 9, 10, false);
+const right = edges.spawnUnit("enemy", "knight", 9, 11.9, false);
+left.deploy = 0;
+right.deploy = 0;
+left.range = 1;
+left.radius = 0.5;
+right.radius = 0.5;
+assert(edges.inAttackRange(left, right), "edges within range count");
+right.y = 12.2;
+assert(!edges.inAttackRange(left, right), "a gap past the range does not connect");
+
 const zap = new SA.Match({ mode: "practice" });
 zap.phase = "battle";
 const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);

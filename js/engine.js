@@ -613,7 +613,7 @@
     let bestD = sight;
     const consider = (o) => {
       if (!this.canHit(unit, o)) return;
-      const d = dist(unit, o);
+      const d = this.gap(unit, o);
       if (d <= bestD) { bestD = d; best = o; }
     };
     for (let i = 0; i < this.units.length; i++) consider(this.units[i]);
@@ -653,12 +653,14 @@
     return this.laneGoal(unit);
   };
 
+  Match.prototype.gap = function (a, b) {
+    return dist(a, b) - (a.radius || 0) - (b.radius || 0);
+  };
+
   Match.prototype.inAttackRange = function (unit, target) {
     if (!target) return false;
-    const reach = unit.range + (target.radius || 0) * 0.75 + (unit.radius || 0) * 0.2;
-    const d = dist(unit, target);
-    if (unit.minRange && d < unit.minRange) return false;
-    return d <= reach;
+    if (unit.minRange && dist(unit, target) < unit.minRange) return false;
+    return this.gap(unit, target) <= (unit.range || 0);
   };
 
   Match.prototype.waypoint = function (unit, tx, ty) {
