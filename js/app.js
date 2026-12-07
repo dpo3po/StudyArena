@@ -980,6 +980,12 @@
       paintMenu();
     });
   });
+  SA.debugTargets = false;
+  $("debug-targets").addEventListener("click", function () {
+    SA.debugTargets = !SA.debugTargets;
+    this.classList.toggle("on", SA.debugTargets);
+    this.textContent = SA.debugTargets ? "Targets on" : "Targets";
+  });
   $("ability").addEventListener("click", function () {
     if (!match || match.over) return;
     if (match.tryAbility("player")) {

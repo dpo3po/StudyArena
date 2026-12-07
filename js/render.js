@@ -1001,6 +1001,24 @@
       if (list[i].towerKind) this.tower(ctx, list[i], s, time);
       else this.actor(ctx, list[i], s);
     }
+    if (SA.debugTargets) {
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      const link = function (u) {
+        if (!u || u.dead || !u.targetId) return;
+        const t = match.findById(u.targetId);
+        if (!t || t.dead) return;
+        ctx.strokeStyle = u.side === "player" ? "rgba(56,189,248,.9)" : "rgba(251,113,133,.9)";
+        ctx.beginPath();
+        ctx.moveTo(u.x * s, u.y * s);
+        ctx.lineTo(t.x * s, t.y * s);
+        ctx.stroke();
+      };
+      for (let i = 0; i < match.units.length; i++) link(match.units[i]);
+      for (let i = 0; i < match.towers.length; i++) link(match.towers[i]);
+      ctx.restore();
+    }
     for (let i = 0; i < match.units.length; i++) {
       const u = match.units[i];
       if (u.dead || u.beamX == null || u.projectile !== "beam") continue;
