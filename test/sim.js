@@ -209,6 +209,32 @@ const shot = buildings.spawnUnit("player", "musketeer", 6, 28.2, false);
 shot.deploy = 0;
 assert(buildings.acquire(shot).id === flyer.id, "ranged troop can target air");
 
+const kite = new SA.Match({ mode: "practice" });
+kite.phase = "battle";
+kite.focus.player = 0;
+kite.focus.enemy = 0;
+const gun = kite.spawnUnit("enemy", "cannon", 9, 21.4, false);
+gun.deploy = 0;
+const pulled = kite.spawnUnit("player", "hog", 4, 23.2, false);
+pulled.deploy = 0;
+assert(kite.acquire(pulled).id === gun.id, "center gun pulls a hog in sight");
+const laneX = pulled.x;
+for (let i = 0; i < 90; i++) kite.update(1 / 60);
+assert(pulled.x > laneX + 0.35, "hog walks off its lane toward the gun");
+const far = kite.spawnUnit("player", "hog", 4, 30, false);
+far.deploy = 0;
+const farGoal = kite.acquire(far);
+assert(farGoal.towerKind === "princess" && farGoal.x < 9, "a far hog stays in its lane");
+
+const drag = new SA.Match({ mode: "practice" });
+drag.phase = "battle";
+const rusher = drag.spawnUnit("enemy", "knight", 14, 12, false);
+rusher.deploy = 0;
+assert(drag.acquire(rusher).towerKind === "princess", "knight heads for the lane tower");
+const lure = drag.spawnUnit("player", "knight", 10, 13.2, false);
+lure.deploy = 0;
+assert(drag.acquire(rusher).id === lure.id, "a troop in front kites him across lanes");
+
 const zap = new SA.Match({ mode: "practice" });
 zap.phase = "battle";
 const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);
