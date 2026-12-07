@@ -120,6 +120,7 @@
       targets: "both",
       active: kind !== "king",
       activateT: 0,
+      targetId: 0,
       cd: kind === "king" ? 0 : 0.4,
       swing: 0,
       hitPending: false,
@@ -1471,13 +1472,21 @@
     }
     if (!tower.active || tower.freeze > 0) return;
     let best = null;
-    let bestD = tower.range + 0.2;
-    for (let i = 0; i < this.units.length; i++) {
-      const o = this.units[i];
-      if (!this.canHit(tower, o)) continue;
-      const d = dist(tower, o);
-      if (d < bestD) { bestD = d; best = o; }
+    if (tower.targetId) {
+      const cur = this.findById(tower.targetId);
+      if (cur && !cur.dead && this.canHit(tower, cur) && this.inAttackRange(tower, cur)) best = cur;
+      else tower.targetId = 0;
     }
+    if (!best) {
+      let bestD = 1e9;
+      for (let i = 0; i < this.units.length; i++) {
+        const o = this.units[i];
+        if (!this.canHit(tower, o) || !this.inAttackRange(tower, o)) continue;
+        const d = dist(tower, o);
+        if (d < bestD) { bestD = d; best = o; }
+      }
+    }
+    tower.targetId = best ? best.id : 0;
     tower.attacking = !!best;
     if (!best) return;
     let haste = 1;
@@ -1907,11 +1916,6 @@
         u.y += ((z.y - u.y) / d) * step;
         u.chargeDist = 0;
       }
-      for (let i = 0; i < this.towers.length; i++) {
-        const t = this.towers[i];
-        if (t.dead || t.towerKind !== "king" || t.side === z.side) continue;
-        if (dist(z, t) <= z.radius + t.radius) this.wakeKing(t);
-      }
     }
   };
 
@@ -1977,9 +1981,6 @@
         this.timeLeft = 120;
         this.banner = { text: "OVERTIME", sub: "Sudden death", life: 2.3 };
         this.emit("banner", { text: "ot" });
-        for (let i = 0; i < this.towers.length; i++) {
-          if (this.towers[i].towerKind === "king" && !this.towers[i].dead) this.wakeKing(this.towers[i]);
-        }
       } else {
         this.winner = this.crowns.player > this.crowns.enemy ? "player" : "enemy";
         this.winReason = "time";
