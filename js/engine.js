@@ -735,19 +735,30 @@
       vic.slowT = Math.max(vic.slowT, opt.slow);
       vic.slowPow = Math.min(vic.slowPow || 1, opt.slowPow || 0.65);
     }
-    if (opt.freeze) vic.freeze = Math.max(vic.freeze || 0, opt.freeze);
+    if (opt.freeze) {
+      if (!(vic.freeze > 0)) this.resetAttack(vic);
+      vic.freeze = Math.max(vic.freeze || 0, opt.freeze);
+    }
     if (vic.hp <= 0) this.kill(vic, src);
+  };
+
+  Match.prototype.resetAttack = function (unit) {
+    if (!unit) return;
+    unit.locked = false;
+    unit.targetId = 0;
+    unit.swing = 0;
+    unit.hitPending = false;
+    unit.attacking = false;
+    unit.cd = unit.hit || 1;
+    if (unit.charge) unit.chargeDist = 0;
+    if (unit.dmgRamp) unit.ramp = 0;
+    unit.beamX = null;
+    unit.beamY = null;
   };
 
   Match.prototype.applyStun = function (vic, dur) {
     vic.freeze = Math.max(vic.freeze || 0, dur);
-    if (vic.resetOnStun) {
-      vic.cd = vic.hit || vic.cd;
-      vic.ramp = 0;
-      vic.swing = 0;
-      vic.hitPending = false;
-    }
-    if (vic.charge) vic.chargeDist = 0;
+    this.resetAttack(vic);
   };
 
   Match.prototype.wakeKing = function (king) {
@@ -1302,8 +1313,15 @@
       const alt = this.goalTower(unit);
       if (alt && dist(unit, alt) >= unit.minRange) target = alt;
     }
+    const prevId = unit.targetId;
     const nextId = target ? target.id : 0;
-    if (unit.dmgRamp && nextId !== unit.targetId) unit.ramp = 0;
+    if (prevId && nextId !== prevId) {
+      unit.cd = unit.hit || 1;
+      unit.swing = 0;
+      unit.hitPending = false;
+      if (unit.charge) unit.chargeDist = 0;
+    }
+    if (unit.dmgRamp && nextId !== prevId) unit.ramp = 0;
     unit.targetId = nextId;
     unit.beamX = null;
     unit.beamY = null;
@@ -1785,6 +1803,7 @@
       const touch = function (o) {
         if (!o || o.dead || o.side === z.side) return;
         if (dist(z, o) <= z.radius + (o.radius || 0) * 0.25) {
+          if (!(o.freeze > 0)) self.resetAttack(o);
           o.freeze = Math.max(o.freeze || 0, 0.25);
         }
       };
