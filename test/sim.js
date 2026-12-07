@@ -133,6 +133,25 @@ const hp0 = b.hp;
 for (let i = 0; i < 60 * 8; i++) fight.update(1 / 60);
 assert(b.hp < hp0 || b.dead, "knights trade damage");
 
+const lock = new SA.Match({ mode: "practice" });
+lock.phase = "battle";
+lock.focus.player = 0;
+lock.focus.enemy = 0;
+const tower = lock.towerOf("enemy", "princess");
+const hitter = lock.spawnUnit("player", "knight", tower.x, tower.y + 1.1, false);
+hitter.deploy = 0;
+hitter.cd = 0;
+for (let i = 0; i < 40; i++) lock.update(1 / 60);
+assert(hitter.locked && hitter.targetId === tower.id, "locked onto the tower");
+const bait = lock.spawnUnit("enemy", "knight", hitter.x + 1.8, hitter.y, false);
+bait.deploy = 0;
+for (let i = 0; i < 90; i++) lock.update(1 / 60);
+assert(hitter.targetId === tower.id, "stays on the tower while a troop walks up");
+tower.hp = 0;
+lock.kill(tower);
+lock.update(1 / 60);
+assert(hitter.targetId !== tower.id, "drops the tower when it falls");
+
 const zap = new SA.Match({ mode: "practice" });
 zap.phase = "battle";
 const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);

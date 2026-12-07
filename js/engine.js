@@ -407,6 +407,7 @@
       deathT: 0,
       didDeath: false,
       targetId: 0,
+      locked: false,
       retarget: 0,
       anim: Math.random(),
       vx: 0,
@@ -595,9 +596,19 @@
     return best;
   };
 
+  Match.prototype.dropLock = function (unit) {
+    unit.locked = false;
+    unit.swing = 0;
+    unit.hitPending = false;
+  };
+
   Match.prototype.acquire = function (unit) {
+    if (unit.locked) {
+      const cur = this.findById(unit.targetId);
+      if (cur && !cur.dead && this.canHit(unit, cur) && this.inAttackRange(unit, cur)) return cur;
+      this.dropLock(unit);
+    }
     if (unit.targets === "buildings") return this.nearestBuilding(unit);
-    const cur = this.findById(unit.targetId);
     let best = null;
     let bestD = unit.sight;
     for (let i = 0; i < this.units.length; i++) {
@@ -605,11 +616,6 @@
       if (!this.canHit(unit, o)) continue;
       const d = dist(unit, o);
       if (d < bestD) { bestD = d; best = o; }
-    }
-    if (cur && !cur.dead && this.canHit(unit, cur)) {
-      const cd = dist(unit, cur);
-      const leash = Math.max(unit.sight, unit.range) + 2.5;
-      if (cd <= leash && (!best || bestD + 1 >= cd)) return cur;
     }
     if (best) return best;
     return this.goalTower(unit);
@@ -1373,6 +1379,7 @@
           unit.cd = period;
           unit.swing = Math.min(0.42, Math.max(0.18, period * 0.42));
           unit.hitPending = true;
+          unit.locked = true;
         }
       }
       if (unit.swing > 0) {

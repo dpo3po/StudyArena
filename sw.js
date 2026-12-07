@@ -1,4 +1,4 @@
-const CACHE = "studyarena-v40";
+const CACHE = "studyarena-v41";
 const ROOT = new URL("./", self.location);
 function asset(path) {
   return new URL(path, ROOT).href;
