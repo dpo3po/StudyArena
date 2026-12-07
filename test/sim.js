@@ -187,6 +187,28 @@ assert(sight.acquire(walker).id === close.id, "turns toward a troop inside sight
 close.y = 20;
 assert(sight.acquire(walker).id === lane.id, "ignores a troop past sight");
 
+const onlyBuildings = ["hog", "giant", "balloon", "golem", "golemite", "royal-giant", "lava-hound", "wall-breaker", "battle-ram", "ram-rider", "goblin-giant", "royal-hog", "elixir-golem", "elixir-blob", "elixir-mite", "skeleton-barrel", "electro-giant", "bush", "rune-giant", "goblin-monster"];
+onlyBuildings.forEach(function (key) {
+  assert(SA.UNITS[key] && SA.UNITS[key].targets === "buildings", key + " targets buildings");
+});
+const buildings = new SA.Match({ mode: "practice" });
+buildings.phase = "battle";
+const hog = buildings.spawnUnit("player", "hog", 4, 26, false);
+hog.deploy = 0;
+const meat = buildings.spawnUnit("enemy", "knight", 4, 24, false);
+meat.deploy = 0;
+const hogGoal = buildings.acquire(hog);
+assert(hogGoal && hogGoal.id !== meat.id && (hogGoal.building || hogGoal.towerKind), "hog ignores the knight");
+assert(SA.UNITS.goblin.targets !== "buildings", "barrel gremlins still fight troops");
+const flyer = buildings.spawnUnit("enemy", "minion", 4, 27, false);
+flyer.deploy = 0;
+const sword = buildings.spawnUnit("player", "knight", 4, 28.2, false);
+sword.deploy = 0;
+assert(buildings.acquire(sword).id !== flyer.id, "ground melee ignores air");
+const shot = buildings.spawnUnit("player", "musketeer", 6, 28.2, false);
+shot.deploy = 0;
+assert(buildings.acquire(shot).id === flyer.id, "ranged troop can target air");
+
 const zap = new SA.Match({ mode: "practice" });
 zap.phase = "battle";
 const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);

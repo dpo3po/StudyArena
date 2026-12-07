@@ -648,7 +648,7 @@
       this.dropLock(unit);
     }
     const seen = this.nearestInSight(unit);
-    if (seen) return seen;
+    if (seen && (unit.targets !== "buildings" || seen.building || seen.towerKind)) return seen;
     return this.laneGoal(unit);
   };
 
