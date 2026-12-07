@@ -175,6 +175,18 @@ assert(charger.ramp === 0, "beam ramp cleared");
 assert(!charger.locked && charger.targetId === 0, "stun forces a retarget");
 assert(charger.cd >= charger.hit - 0.02, "fresh first-hit delay");
 
+const sight = new SA.Match({ mode: "practice" });
+sight.phase = "battle";
+const walker = sight.spawnUnit("player", "knight", 3, 28, false);
+walker.deploy = 0;
+const lane = sight.acquire(walker);
+assert(lane && lane.towerKind === "princess" && lane.x < 9, "marches up its own lane");
+const close = sight.spawnUnit("enemy", "knight", 3, 24, false);
+close.deploy = 0;
+assert(sight.acquire(walker).id === close.id, "turns toward a troop inside sight");
+close.y = 20;
+assert(sight.acquire(walker).id === lane.id, "ignores a troop past sight");
+
 const zap = new SA.Match({ mode: "practice" });
 zap.phase = "battle";
 const victim = zap.spawnUnit("enemy", "knight", 9, 20, false);

@@ -602,23 +602,54 @@
     unit.hitPending = false;
   };
 
+  Match.prototype.aggroRange = function (unit) {
+    return Math.max(unit.sight || 5.5, unit.range || 0);
+  };
+
+  Match.prototype.nearestInSight = function (unit) {
+    const sight = this.aggroRange(unit);
+    let best = null;
+    let bestD = sight;
+    const consider = (o) => {
+      if (!this.canHit(unit, o)) return;
+      const d = dist(unit, o);
+      if (d <= bestD) { bestD = d; best = o; }
+    };
+    for (let i = 0; i < this.units.length; i++) consider(this.units[i]);
+    for (let i = 0; i < this.towers.length; i++) consider(this.towers[i]);
+    return best;
+  };
+
+  Match.prototype.laneGoal = function (unit) {
+    const left = unit.x < 9;
+    const pool = [];
+    const add = (o) => {
+      if (!o || o.dead || o.side === unit.side) return;
+      if (!(o.building || o.towerKind)) return;
+      pool.push(o);
+    };
+    for (let i = 0; i < this.towers.length; i++) add(this.towers[i]);
+    for (let i = 0; i < this.units.length; i++) if (this.units[i].building) add(this.units[i]);
+    const same = pool.filter(function (o) { return (o.x < 9) === left; });
+    const lane = same.length ? same : pool;
+    let best = null;
+    let bestD = 1e9;
+    for (let i = 0; i < lane.length; i++) {
+      const d = dist(unit, lane[i]);
+      if (d < bestD) { bestD = d; best = lane[i]; }
+    }
+    return best || this.goalTower(unit);
+  };
+
   Match.prototype.acquire = function (unit) {
     if (unit.locked) {
       const cur = this.findById(unit.targetId);
       if (cur && !cur.dead && this.canHit(unit, cur) && this.inAttackRange(unit, cur)) return cur;
       this.dropLock(unit);
     }
-    if (unit.targets === "buildings") return this.nearestBuilding(unit);
-    let best = null;
-    let bestD = unit.sight;
-    for (let i = 0; i < this.units.length; i++) {
-      const o = this.units[i];
-      if (!this.canHit(unit, o)) continue;
-      const d = dist(unit, o);
-      if (d < bestD) { bestD = d; best = o; }
-    }
-    if (best) return best;
-    return this.goalTower(unit);
+    const seen = this.nearestInSight(unit);
+    if (seen) return seen;
+    return this.laneGoal(unit);
   };
 
   Match.prototype.inAttackRange = function (unit, target) {
