@@ -152,7 +152,7 @@
     for (let i = 0; i < 8; i++) {
       const id = state.deck[i];
       const el = document.createElement("button");
-      el.className = "slot";
+      el.className = "slot" + (id && SA.CARD[id].champion ? " champ" : "");
       el.type = "button";
       if (id) {
         const card = SA.CARD[id];
@@ -205,7 +205,7 @@
       const b = document.createElement("button");
       b.type = "button";
       const inDeck = state.deck.indexOf(card.id) >= 0;
-      b.className = "mini" + (inDeck ? " in" : "");
+      b.className = "mini" + (inDeck ? " in" : "") + (card.champion ? " champ" : "");
       b.style.borderColor = SA.rarityColor(card.rarity);
       try { b.appendChild(thumb(card.id)); } catch (err) { /* keep the name if a portrait fails */ }
       const cost = document.createElement("b");
@@ -282,44 +282,63 @@
     });
   }
 
+  function portraitPalette(card) {
+    if (card.champion) return ["#fde68a", "#b45309", "#3b0764"];
+    if (card.kind === "spell") return ["#f5d0fe", "#7c3aed", "#1e1b4b"];
+    if (card.kind === "building") return ["#fde68a", "#b45309", "#1c1917"];
+    const topic = card.topic || "";
+    if (topic === "Reading") return ["#bae6fd", "#2563eb", "#1e3a8a"];
+    if (topic === "Percents") return ["#fbcfe8", "#db2777", "#831843"];
+    if (topic === "Decimals") return ["#99f6e4", "#0f766e", "#134e4a"];
+    if (topic === "Fractions") return ["#fed7aa", "#ea580c", "#7c2d12"];
+    if (topic === "Ratios") return ["#d9f99d", "#65a30d", "#365314"];
+    if (topic === "Big Multiply") return ["#fecdd3", "#e11d48", "#881337"];
+    if (topic === "Big Division") return ["#c7d2fe", "#4f46e5", "#312e81"];
+    if (topic === "Measurement") return ["#fde68a", "#d97706", "#78350f"];
+    if (topic === "Number Sense") return ["#e9d5ff", "#9333ea", "#581c87"];
+    return ["#fde68a", "#ca8a04", "#422006"];
+  }
+
   function thumb(id) {
     const c = document.createElement("canvas");
     c.width = 200;
     c.height = 250;
     const ctx = c.getContext("2d");
     const card = SA.CARD[id];
-    const sky = ctx.createLinearGradient(0, 0, 0, 250);
-    sky.addColorStop(0, "#bae6fd");
-    sky.addColorStop(0.55, "#7dd3fc");
-    sky.addColorStop(1, "#1e3a5f");
+    const pal = portraitPalette(card);
+    const sky = ctx.createLinearGradient(0, 0, 40, 250);
+    sky.addColorStop(0, pal[0]);
+    sky.addColorStop(0.48, pal[1]);
+    sky.addColorStop(1, pal[2]);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 200, 250);
+    const glow = ctx.createRadialGradient(78, 70, 8, 100, 120, 130);
+    glow.addColorStop(0, "rgba(255,255,255,.55)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 200, 250);
     if (card.kind === "spell") {
-      const glow = ctx.createRadialGradient(100, 120, 8, 100, 120, 110);
-      glow.addColorStop(0, "rgba(255,255,255,.85)");
-      glow.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(100, 120, 110, 0, Math.PI * 2);
-      ctx.fill();
       ctx.save();
-      ctx.translate(100, 125);
-      ctx.scale(4.6, 4.6);
+      ctx.translate(100, 128);
+      ctx.scale(5.4, 5.4);
       SA.drawSpellGlyph(ctx, card.spell.type);
       ctx.restore();
     } else {
       const visual = SA.UNITS[card.summons[0].unit].visual;
       ctx.save();
-      ctx.translate(100, 268);
-      ctx.scale(4.4, 4.4);
+      ctx.translate(100, 292);
+      ctx.scale(5.15, 5.15);
       SA.drawActor(ctx, visual, "neutral", { gait: 0.4, moving: false, swing: 0, front: true, yaw: 0.42 });
       ctx.restore();
     }
-    const vignette = ctx.createRadialGradient(100, 110, 40, 100, 120, 150);
+    const vignette = ctx.createRadialGradient(100, 100, 50, 100, 130, 160);
     vignette.addColorStop(0, "rgba(0,0,0,0)");
-    vignette.addColorStop(1, "rgba(0,0,0,.45)");
+    vignette.addColorStop(1, "rgba(15,10,30,.42)");
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, 200, 250);
+    ctx.strokeStyle = card.champion ? "#fde68a" : "rgba(255,255,255,.55)";
+    ctx.lineWidth = card.champion ? 8 : 4;
+    ctx.strokeRect(3, 3, 194, 244);
     return c;
   }
 
@@ -458,8 +477,8 @@
         continue;
       }
       el.type = "button";
-      el.className = "hand-card";
-      el.style.borderColor = SA.rarityColor(card.rarity);
+      el.className = "hand-card" + (card.champion ? " champ" : "");
+      el.style.borderColor = card.champion ? "#f0c14b" : SA.rarityColor(card.rarity);
       const cost = document.createElement("b");
       cost.textContent = activeCost(card);
       el.appendChild(cost);
