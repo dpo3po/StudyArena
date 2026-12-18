@@ -448,25 +448,30 @@
     const front = ay / am > -0.2;
     const jx = u.jiggle > 0 ? Math.sin((u.jiggle || 0) * 60) * s * 0.2 : 0;
     const drop = (1 - ease) * diameter * s * 1.15;
+    const dying = !!u.dead;
+    const fade = dying ? Math.max(0, (u.deathT || 0) / 0.45) : 1;
     ctx.save();
     if (u.canCloak && u.cloak > 0.5) ctx.globalAlpha = 0.22;
-    ctx.fillStyle = "rgba(0,0,0,.3)";
+    if (dying) ctx.globalAlpha = fade;
+    ctx.fillStyle = "rgba(28,18,12,.32)";
     ctx.beginPath();
-    ctx.ellipse(px + s * 0.08, ground + s * 0.16, diameter * s * 0.7 * ease, diameter * s * 0.24 * ease, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + s * 0.06, ground + s * 0.14, diameter * s * 0.72 * ease, diameter * s * 0.22 * ease * fade, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = u.side === "player" ? "rgba(59,130,246,.28)" : "rgba(239,68,68,.28)";
+    ctx.fillStyle = u.side === "player" ? "rgba(37,99,235,.32)" : "rgba(190,40,48,.32)";
     ctx.beginPath();
-    ctx.ellipse(px, ground + s * 0.08, diameter * s * 0.42 * ease, diameter * s * 0.14, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, ground + s * 0.06, diameter * s * 0.4 * ease, diameter * s * 0.13, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.translate(px + jx, ground - lift - drop);
-    ctx.scale(k * ease, k * (0.82 + 0.18 * ease));
+    const squash = u.jiggle > 0 ? 1 : 0;
+    ctx.scale(k * ease * (1 + squash * 0.08) * (dying ? 1.15 - fade * 0.15 : 1), k * (0.82 + 0.18 * ease) * (1 - squash * 0.1) * fade);
     SA.drawActor(ctx, u.visual, u.side, {
       gait: u.anim || 0,
-      moving: u.moving && u.deploy <= 0,
-      swing: u.swing || 0,
+      moving: u.moving && u.deploy <= 0 && !dying,
+      swing: dying ? 0 : (u.swing || 0),
       flash: u.flash || 0,
       front: front,
       yaw: yaw,
+      squash: squash,
     });
     ctx.restore();
     if (!u.dead && (u.hp < u.maxHp || u.hpShow > 0)) {
@@ -995,7 +1000,7 @@
     for (let i = 0; i < match.fx.length; i++) if (match.fx[i].kind === "scorch") this.fx(ctx, match.fx[i], s);
     const list = [];
     for (let i = 0; i < match.towers.length; i++) list.push(match.towers[i]);
-    for (let i = 0; i < match.units.length; i++) if (!match.units[i].dead) list.push(match.units[i]);
+    for (let i = 0; i < match.units.length; i++) if (!match.units[i].dead || match.units[i].deathT > 0) list.push(match.units[i]);
     list.sort(function (a, b) { return a.y - b.y; });
     for (let i = 0; i < list.length; i++) {
       if (list[i].towerKind) this.tower(ctx, list[i], s, time);
